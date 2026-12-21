@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT_DOC = Path('.agents/docs/aide/03-project.md')
+PROJECT_DOC = Path('.agents/skills/aide-workflow/docs/03-project.md')
 DISCOVERY_COMMANDS = (
     'git rev-parse --is-bare-repository',
     'git rev-parse --path-format=absolute --show-toplevel',
@@ -142,10 +142,16 @@ def resolve_documented_config(cwd, env, platform=None):
     identities = [origin_identity(git(path, 'git remote get-url origin', env)) for path in (current, primary)]
     if identities[0] != identities[1]:
         raise ContractStop('Origin mismatch')
-    configurations = {
-        path: config_json(regular_file(path, '.agents/project.json'))
-        for path in {current, primary}
-    }
+    configurations = {}
+    for path in {current, primary}:
+        agents = path / '.agents'
+        if os.path.lexists(agents) and not stat.S_ISDIR(agents.lstat().st_mode):
+            raise ContractStop('Invalid configuration directory')
+        shared = path / '.agents/project.json'
+        configurations[path] = (
+            config_json(regular_file(path, '.agents/project.json'))
+            if os.path.lexists(shared) else None
+        )
     for value in configurations.values():
         if value == TEMPLATE and type(value['schema_version']) is not int:
             raise ContractStop('Invalid neutral schema version')
@@ -153,6 +159,12 @@ def resolve_documented_config(cwd, env, platform=None):
     if any(value != shared_value for value in configurations.values()):
         raise ContractStop('Shared configuration mismatch between working trees')
     local = primary / '.agents/project.local.json'
+    if shared_value is None:
+        if os.path.lexists(local):
+            raise ContractStop('Local-only configuration requires aide-init')
+        if current != primary:
+            raise ContractStop('Initialize from the primary working tree')
+        return primary, None
     if shared_value != TEMPLATE:
         validate_live_config(shared_value, identities[0])
         if os.path.lexists(local):
@@ -282,7 +294,7 @@ class ProjectConfigResolutionTests(unittest.TestCase):
         ):
             with self.subTest(contract=contract):
                 self.assertIn(contract, document)
-        for path in ('AGENTS.md', '.agents/templates/aide/AGENTS.md.template', '.agents/skills/aide-workflow/SKILL.md'):
+        for path in ('AGENTS.md', '.agents/skills/aide-init/AGENTS.md.template', '.agents/skills/aide-workflow/SKILL.md'):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text()
                 self.assertIn('03-project.md#読み取り専用の設定解決', text)
@@ -388,6 +400,25 @@ class ProjectConfigResolutionTests(unittest.TestCase):
         self.assertEqual(resolve_documented_config(self.primary, self.env), (self.primary, None))
         with self.assertRaisesRegex(ContractStop, 'Initialize from the primary'):
             resolve_documented_config(self.linked, self.env)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_missing_shared_and_local_config_is_unconfigured(self):
+        for base in (self.primary, self.linked):
+            (base / '.agents/project.json').unlink()
+        self.local.unlink()
+        before = self.snapshot()
+        self.assertEqual(resolve_documented_config(self.primary, self.env), (self.primary, None))
+        with self.assertRaisesRegex(ContractStop, 'Initialize from the primary'):
+            resolve_documented_config(self.linked, self.env)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_local_only_config_requires_init_without_writing(self):
+        for base in (self.primary, self.linked):
+            (base / '.agents/project.json').unlink()
+        before = self.snapshot()
+        for cwd in (self.primary, self.linked):
+            with self.assertRaisesRegex(ContractStop, 'Local-only configuration requires aide-init'):
+                resolve_documented_config(cwd, self.env)
         self.assertEqual(self.snapshot(), before)
 
     def test_git_directory_overrides_and_origin_mismatch_stop(self):

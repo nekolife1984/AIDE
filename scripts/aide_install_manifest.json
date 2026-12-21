@@ -1,17 +1,18 @@
 {
   "files": [
-    ".agents/docs/aide/00_index.md",
-    ".agents/docs/aide/01-branches.md",
-    ".agents/docs/aide/02-issues.md",
-    ".agents/docs/aide/03-project.md",
-    ".agents/docs/aide/04-workflow.md",
-    ".agents/docs/aide/05-quality.md",
-    ".agents/docs/aide/06-security.md",
-    ".agents/docs/aide/07-review.md",
-    ".agents/docs/aide/08-commit-messages.md",
+    ".agents/skills/aide-workflow/docs/00_index.md",
+    ".agents/skills/aide-workflow/docs/01-branches.md",
+    ".agents/skills/aide-workflow/docs/02-issues.md",
+    ".agents/skills/aide-workflow/docs/03-project.md",
+    ".agents/skills/aide-workflow/docs/04-workflow.md",
+    ".agents/skills/aide-workflow/docs/05-quality.md",
+    ".agents/skills/aide-workflow/docs/06-security.md",
+    ".agents/skills/aide-workflow/docs/07-review.md",
+    ".agents/skills/aide-workflow/docs/08-commit-messages.md",
     ".agents/skills/aide-init/SKILL.md",
     ".agents/skills/aide-workflow/SKILL.md",
-    ".agents/templates/aide/AGENTS.md.template",
+    ".agents/skills/aide-init/AGENTS.md.template",
+    ".agents/skills/aide-init/project.json.template",
     ".agents/project.json",
     ".gitignore"
   ]

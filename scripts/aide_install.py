@@ -28,7 +28,7 @@ SPECIAL_FILES = {
     ".gitignore": "既存内容を保持します。必要に応じて次を既存ルールへ統合してください:\n\n# ローカル環境設定（例示ファイルは追跡可能）\n.env\n.env.*\n!.env.example\n\n# cloneごとのGitHub Project設定\n/.agents/project.local.json\n",
 }
 LOCAL_PROJECT_CONFIG = ".agents/project.local.json"
-PROJECT_TEMPLATE = Path("scripts") / "templates" / "project.json"
+PROJECT_TEMPLATE = Path(".agents/skills/aide-init/project.json.template")
 NEUTRAL_PROJECT_CONFIG = {
     "schema_version": 1,
     "repository": None,
@@ -38,8 +38,11 @@ NEUTRAL_PROJECT_CONFIG = {
 SOURCE_FALLBACKS = {
     ".gitignore": Path("scripts") / "templates" / "gitignore",
 }
+WORKFLOW_DOCS = ".agents/skills/aide-workflow/docs"
+AGENTS_TEMPLATE = ".agents/skills/aide-init/AGENTS.md.template"
 LEGACY_DOCS = {
-    f".agents/docs/{name}.md": f".agents/docs/aide/{name}.md"
+    f"{directory}/{name}.md": f"{WORKFLOW_DOCS}/{name}.md"
+    for directory in (".agents/docs", ".agents/docs/aide")
     for name in (
         "00_index",
         "01-branches",
@@ -52,13 +55,63 @@ LEGACY_DOCS = {
         "08-commit-messages",
     )
 }
+LEGACY_FILES = {
+    **LEGACY_DOCS,
+    ".agents/templates/aide/AGENTS.md.template": AGENTS_TEMPLATE,
+}
+# 71e41cc・8697941由来の旧配置配布内容のSHA-256（CRLFは正規化）。
+LEGACY_FILE_SHA256 = {
+    ".agents/docs/00_index.md": ("596adbc59155ee5a641935b4409d609584b8d9cc44bf50b42393ff19bfea0a7f",),
+    ".agents/docs/01-branches.md": ("94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",),
+    ".agents/docs/02-issues.md": ("d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",),
+    ".agents/docs/03-project.md": ("1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",),
+    ".agents/docs/04-workflow.md": ("b9a6e0dc87de54d55828cd8e5248439c26d926a4727f7b7e26bd49d1f5c96937",),
+    ".agents/docs/05-quality.md": ("241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",),
+    ".agents/docs/06-security.md": ("06d543f815540410397af2331a9cf120288ea2914d23bba1057cd3dc20f66018",),
+    ".agents/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
+    ".agents/docs/08-commit-messages.md": ("3a8c9e16a4bfcbd9c2877ddc55d6387fc63464d0506da10dedfef66a12ab0779",),
+    ".agents/docs/aide/00_index.md": ("2c168131ebb368ff127ed368608896307be31e1c227b2a5ed0f3421fe6177fbe",),
+    ".agents/docs/aide/01-branches.md": (
+        "244a5890a7824802d393db10880bfefbd7af527dd8b46b142b8d35a7a7f6baad",  # 8697941
+        "94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/02-issues.md": (
+        "2e8995039ce7de1de4303d39434e10929388b48749cec11d95c524ddf55f882b",  # 8697941
+        "d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/03-project.md": (
+        "68a1af33cb1af23b79c86464123612fac99c831cd4e1b7f08363f2389da6dcae",  # 8697941
+        "1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/04-workflow.md": (
+        "7034af8f2b5c7d539b100d62f4dfff5ae25c3a5699486ff164e33ee0c5b86c5b",  # 8697941
+        "b9a6e0dc87de54d55828cd8e5248439c26d926a4727f7b7e26bd49d1f5c96937",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/05-quality.md": (
+        "8a8c8360a705de5a7f0b09033daa0d3998a14c7f7718dec814a8d388b2dc2676",  # 8697941
+        "241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/06-security.md": ("06d543f815540410397af2331a9cf120288ea2914d23bba1057cd3dc20f66018",),
+    ".agents/docs/aide/07-review.md": (
+        "ecf77821eb070f634f2be71be5c71b35d8227b2e04b4e1f57d47aef73c1ff69b",  # 8697941
+        "b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",  # 71e41ccからの移行済み内容
+    ),
+    ".agents/docs/aide/08-commit-messages.md": ("3a8c9e16a4bfcbd9c2877ddc55d6387fc63464d0506da10dedfef66a12ab0779",),
+    ".agents/templates/aide/AGENTS.md.template": ("e7fc6031b33df2049bc26ef9466cc61069951a2b30964aebd154f68f866410e2",),
+}
 # 71e41cc由来の旧docsをリンク保持移行した内容のSHA-256（CRLFは正規化）。
 LEGACY_DOC_MIGRATION_SHA256 = {
-    ".agents/docs/aide/01-branches.md": "94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",
-    ".agents/docs/aide/02-issues.md": "d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",
-    ".agents/docs/aide/03-project.md": "1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",
-    ".agents/docs/aide/05-quality.md": "241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",
-    ".agents/docs/aide/07-review.md": "b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",
+    ".agents/skills/aide-workflow/docs/01-branches.md": ("94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",),
+    ".agents/skills/aide-workflow/docs/02-issues.md": ("d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",),
+    ".agents/skills/aide-workflow/docs/03-project.md": ("1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",),
+    ".agents/skills/aide-workflow/docs/05-quality.md": ("241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",),
+    ".agents/skills/aide-workflow/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
+}
+
+# 8697941由来の旧配布スキルだけを更新する。
+LEGACY_SKILL_SHA256 = {
+    ".agents/skills/aide-init/SKILL.md": ("b6e8d88ef13ecce9dc6af46c3388e2246ce1e235a8d8bc127c2ea2507a3286a6",),
+    ".agents/skills/aide-workflow/SKILL.md": ("94ce8e53a2df5296bd275e6c6c7b6ae8f1621d2d75e339b26d713a0b262926a7",),
 }
 
 
@@ -101,9 +154,14 @@ def load_manifest() -> list[str]:
         relative = Path(item)
         if relative.is_absolute() or ".." in relative.parts:
             raise InstallError(f"不正なマニフェストパス: {item}")
+        if relative.as_posix() == LOCAL_PROJECT_CONFIG:
+            raise InstallError("ローカルProject設定は配布できません")
         if not source_path(item).is_file():
             raise InstallError(f"コピー元が存在しません: {item}")
-        if item == ".agents/project.json":
+        if item in (".agents/project.json", PROJECT_TEMPLATE.as_posix()):
+            template = safe_destination(REPO_ROOT, PROJECT_TEMPLATE.as_posix())
+            if not template.is_file():
+                raise InstallError("配布用Projectテンプレートが通常ファイルではありません")
             try:
                 content = source_path(item).read_text(encoding="utf-8")
                 value = json.loads(content, object_pairs_hook=_unique_json_object)
@@ -130,18 +188,9 @@ def _normalize_line_endings(content: bytes) -> bytes:
     return content.replace(b"\r\n", b"\n")
 
 
-def _migrated_legacy_doc(old: str, content: bytes) -> bytes:
-    if old == ".agents/docs/00_index.md":
-        return content.replace(b"../skills/", b"../../skills/")
-    return content
-
-
-def _is_known_migrated_legacy_doc(relative: str, content: bytes) -> bool:
-    expected = LEGACY_DOC_MIGRATION_SHA256.get(relative)
-    if expected is None:
-        return False
-    digest = hashlib.sha256(_normalize_line_endings(content)).hexdigest()
-    return digest == expected
+def _matches_known_version(versions: dict[str, tuple[str, ...]], relative: str, content: bytes) -> bool:
+    expected = versions.get(relative, ())
+    return hashlib.sha256(_normalize_line_endings(content)).hexdigest() in expected
 
 
 def _markdown_container_content(
@@ -1046,8 +1095,11 @@ def _preserve_migrated_links(
         raise InstallError(f"修正が必要です（移行元MarkdownをUTF-8として読めません）: {old}") from exc
 
     resolved_root = root.resolve()
-    old_source = root / old
-    new_source = root / new
+    old_parent = (root / old).parent
+    new_parent = (root / new).parent
+    if new == AGENTS_TEMPLATE:
+        # The template is rendered at the repository root.
+        old_parent = new_parent = root
     resolved_legacy_documents = {
         (root / source).resolve(): root / destination for source, destination in legacy_documents.items()
     }
@@ -1073,7 +1125,7 @@ def _preserve_migrated_links(
             continue
 
         original_path = unquote(parsed.path)
-        original_target = (old_source.parent / original_path).resolve()
+        original_target = (old_parent / original_path).resolve()
         try:
             original_target.relative_to(resolved_root)
         except ValueError as exc:
@@ -1091,12 +1143,12 @@ def _preserve_migrated_links(
                 f"修正が必要です（リンク先が存在しません）: {old}: {target}"
             )
 
-        current_after_move = (new_source.parent / original_path).resolve()
+        current_after_move = (new_parent / original_path).resolve()
         if current_after_move == relocated_target.resolve():
             continue
 
         relative_path = posixpath.relpath(
-            relocated_target.as_posix(), new_source.parent.resolve().as_posix()
+            relocated_target.as_posix(), new_parent.resolve().as_posix()
         )
         rewritten = quote(relative_path, safe="/-._~")
         query = parsed.query
@@ -1114,10 +1166,22 @@ def _preserve_migrated_links(
     return markdown.encode("utf-8")
 
 
-def classify(root: Path, files: list[str]) -> tuple[dict[str, str], list[str]]:
+def _migration_content(root: Path, old: str, new: str, original: bytes, planned_files: list[str]) -> bytes:
+    if _matches_known_version(LEGACY_FILE_SHA256, old, original):
+        return source_path(new).read_bytes()
+    return _preserve_migrated_links(root, old, new, original, LEGACY_FILES, planned_files, [])
+
+
+def classify(
+    root: Path, files: list[str]
+) -> tuple[dict[str, str], list[str], list[tuple[str, str]]]:
     statuses: dict[str, str] = {}
     conflicts: list[str] = []
-    legacy_sources = {new: old for old, new in LEGACY_DOCS.items()}
+    migrations: list[tuple[str, str]] = []
+    # Prefer the most recent legacy location when both generations are present.
+    legacy_sources = {
+        new: old for old, new in LEGACY_FILES.items() if safe_destination(root, old).exists()
+    }
     for relative in files:
         source = source_path(relative)
         destination = safe_destination(root, relative)
@@ -1132,15 +1196,19 @@ def classify(root: Path, files: list[str]) -> tuple[dict[str, str], list[str]]:
             parent = parent.parent
         if relative in statuses:
             continue
-        if not destination.exists() and legacy_path and legacy_path.exists():
+        if not destination.exists() and legacy_path is not None:
             assert legacy is not None
             if not legacy_path.is_file():
                 statuses[relative] = "競合（旧配置が通常ファイルではありません）"
                 conflicts.append(relative)
             else:
-                migrated = _migrated_legacy_doc(legacy, legacy_path.read_bytes())
+                migrations.append((legacy, relative))
+                original = legacy_path.read_bytes()
+                migrated = _migration_content(root, legacy, relative, original, files)
                 distributed = source.read_bytes()
-                if _normalize_line_endings(migrated) == _normalize_line_endings(distributed):
+                if _matches_known_version(LEGACY_FILE_SHA256, legacy, original) and original != distributed:
+                    statuses[relative] = f"移動（旧配布内容を更新: {legacy}）"
+                elif _normalize_line_endings(migrated) == _normalize_line_endings(distributed):
                     statuses[relative] = f"移動（{legacy}）"
                 else:
                     statuses[relative] = f"移動（配布内容に差分あり: {legacy}）"
@@ -1152,16 +1220,23 @@ def classify(root: Path, files: list[str]) -> tuple[dict[str, str], list[str]]:
             statuses[relative] = "競合（通常ファイルではありません）"
             conflicts.append(relative)
             continue
-        if source.read_bytes() == destination.read_bytes():
+        existing = destination.read_bytes()
+        distributed = source.read_bytes()
+        if distributed == existing or (
+            relative in LEGACY_FILES.values()
+            and _normalize_line_endings(distributed) == _normalize_line_endings(existing)
+        ):
             statuses[relative] = "同一"
-        elif _is_known_migrated_legacy_doc(relative, destination.read_bytes()):
+        elif _matches_known_version(LEGACY_SKILL_SHA256, relative, existing):
+            statuses[relative] = "更新（旧配布スキル）"
+        elif _matches_known_version(LEGACY_DOC_MIGRATION_SHA256, relative, existing):
             statuses[relative] = "移行済み旧版（統合案を確認）"
         elif relative in SPECIAL_FILES:
             statuses[relative] = "統合案を提示（既存ファイルは保持）"
         else:
             statuses[relative] = "競合"
             conflicts.append(relative)
-    return statuses, conflicts
+    return statuses, conflicts, migrations
 
 
 def project_config_is_ignored(root: Path) -> bool:
@@ -1249,26 +1324,50 @@ def open_gitignore(destination: Path, flags: int) -> int:
         raise
 
 
+def replace_skill(destination: Path, expected: bytes, replacement: bytes, mode: int) -> None:
+    if not stat.S_ISREG(destination.lstat().st_mode):
+        raise InstallError(f"スキルが通常ファイルではありません: {destination.name}")
+    fd, temporary = tempfile.mkstemp(dir=destination.parent)
+    staged = Path(temporary)
+    try:
+        with os.fdopen(fd, "wb") as output:
+            output.write(replacement)
+        staged.chmod(mode)
+        if (not stat.S_ISREG(destination.lstat().st_mode)
+                or stat.S_IMODE(destination.lstat().st_mode) != mode
+                or destination.read_bytes() != expected):
+            raise InstallError(f"更新前にスキルが変更されました: {destination.name}")
+        os.replace(staged, destination)
+    finally:
+        if staged.exists():
+            staged.chmod(stat.S_IWRITE | stat.S_IREAD)
+            staged.unlink()
+
+
 def install(
     root: Path,
     additions: list[str],
     migrations: list[tuple[str, str]],
     legacy_cleanup: list[str],
     gitignore_append: tuple[bytes, bytes] | None = None,
+    skill_updates: tuple[str, ...] = (),
 ) -> None:
     created: list[Path] = []
     created_dirs: list[Path] = []
     moved: list[tuple[Path, Path, bytes]] = []
+    updated_skills: list[tuple[Path, bytes, bytes, int]] = []
+    removed_legacy: list[tuple[str, bytes, int]] = []
     appended = False
     try:
         migration_originals: dict[str, bytes] = {}
         migration_contents: dict[str, bytes] = {}
+        planned_files = additions + [new for _, new in migrations]
         for old, new in migrations:
             source = safe_destination(root, old)
             original = source.read_bytes()
             migration_originals[old] = original
-            migration_contents[old] = _preserve_migrated_links(
-                root, old, new, original, LEGACY_DOCS, additions, migrations
+            migration_contents[old] = _migration_content(
+                root, old, new, original, planned_files
             )
 
         for relative in additions:
@@ -1296,6 +1395,8 @@ def install(
                 if not current.exists():
                     current.mkdir()
                     created_dirs.append(current)
+            if destination.exists() or source.read_bytes() != migration_originals[old]:
+                raise InstallError(f"移動前に対象が変更されました: {old}")
             os.replace(source, destination)
             moved.append((source, destination, migration_originals[old]))
             if migration_contents[old] != migration_originals[old]:
@@ -1312,10 +1413,46 @@ def install(
                 output.flush()
             if destination.read_bytes() != original + suffix or not project_config_is_ignored(root):
                 raise InstallError("追記後もローカル設定が無視されません。下位のignoreルール等を確認してください")
+        for relative in skill_updates:
+            destination = safe_destination(root, relative)
+            original = destination.read_bytes()
+            if not _matches_known_version(LEGACY_SKILL_SHA256, relative, original):
+                raise InstallError(f"更新前にスキルが変更されました: {relative}")
+            replacement = source_path(relative).read_bytes()
+            mode = stat.S_IMODE(destination.lstat().st_mode)
+            replace_skill(destination, original, replacement, mode)
+            updated_skills.append((destination, original, replacement, mode))
+            if destination.read_bytes() != replacement or stat.S_IMODE(destination.stat().st_mode) != mode:
+                raise InstallError(f"スキル更新後の読み戻しが一致しません: {relative}")
         for relative in legacy_cleanup:
-            safe_destination(root, relative).unlink(missing_ok=True)
+            destination = safe_destination(root, relative)
+            try:
+                mode = destination.lstat().st_mode
+                if not stat.S_ISREG(mode):
+                    raise InstallError(f"旧配置の削除対象が通常ファイルではありません: {relative}")
+                original = destination.read_bytes()
+                if not _matches_known_version(LEGACY_FILE_SHA256, relative, original):
+                    raise InstallError(f"削除前に旧配置のファイルが変更されました: {relative}")
+                destination.unlink()
+            except FileNotFoundError:
+                continue
+            removed_legacy.append((relative, original, stat.S_IMODE(mode)))
     except Exception as exc:
         rollback_failures: list[str] = []
+        restore_targets: list[Path] = []
+        for relative, original, mode in reversed(removed_legacy):
+            try:
+                destination = safe_destination(root, relative)
+                with destination.open("xb") as output:
+                    output.write(original)
+                destination.chmod(mode)
+                if destination.read_bytes() != original or stat.S_IMODE(destination.stat().st_mode) != mode:
+                    raise InstallError("旧配置の復旧確認に失敗しました")
+            except Exception as rollback_exc:
+                restore_targets.append(root / relative)
+                rollback_failures.append(
+                    f"restore legacy file: {relative}; errno={getattr(rollback_exc, 'errno', None)}"
+                )
         if appended and gitignore_append is not None:
             original, suffix = gitignore_append
             try:
@@ -1328,7 +1465,18 @@ def install(
                     output.truncate(len(original))
             except Exception:
                 rollback_failures.append("restore .gitignore: manual recovery required")
-        restore_targets: list[Path] = []
+        for destination, original, replacement, mode in reversed(updated_skills):
+            try:
+                safe_destination(root, destination.relative_to(root).as_posix())
+                replace_skill(destination, replacement, original, mode)
+                if destination.read_bytes() != original or stat.S_IMODE(destination.stat().st_mode) != mode:
+                    raise InstallError("スキルの復旧確認に失敗しました")
+            except Exception as rollback_exc:
+                restore_targets.append(destination)
+                rollback_failures.append(
+                    f"restore skill: {destination.relative_to(root).as_posix()}; "
+                    f"errno={getattr(rollback_exc, 'errno', None)}"
+                )
         for source, destination, original in reversed(moved):
             try:
                 destination.write_bytes(original)
@@ -1375,7 +1523,7 @@ def install(
                 f"Rollback failures:\n{details}\nRemaining paths:\n{remaining}\n"
                 f"Restore targets requiring confirmation:\n{restore}"
             ) from exc
-        raise InstallError(f"コピーに失敗しました。作成済みファイルをロールバックしました: {exc}") from exc
+        raise InstallError(f"導入に失敗しました。今回の変更をロールバックしました: {exc}") from exc
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1391,59 +1539,64 @@ def main(argv: list[str] | None = None) -> int:
         if not target.is_dir():
             raise InstallError(f"導入先がディレクトリではありません: {target}")
         files = load_manifest()
-        statuses, conflicts = classify(target, files)
-        migrations = [
-            (old, new)
-            for old, new in LEGACY_DOCS.items()
-            if statuses.get(new, "").startswith("移動（")
-        ]
+        statuses, conflicts, migrations = classify(target, files)
         migration_sources = {old for old, _ in migrations}
-        legacy_cleanup = [
-            old
-            for old, new in LEGACY_DOCS.items()
-            if old not in migration_sources and safe_destination(target, old).is_file()
-            and safe_destination(target, new).is_file()
-        ]
+        migration_destinations = {new for _, new in migrations}
+        legacy_cleanup: list[str] = []
+        legacy_conflicts: list[str] = []
+        for old, new in LEGACY_FILES.items():
+            old_path = safe_destination(target, old)
+            if old in migration_sources or not old_path.exists():
+                continue
+            if new not in migration_destinations and not safe_destination(target, new).is_file():
+                continue
+            if old_path.is_file() and _matches_known_version(LEGACY_FILE_SHA256, old, old_path.read_bytes()):
+                legacy_cleanup.append(old)
+            else:
+                legacy_conflicts.append(old)
+        conflicts.extend(legacy_conflicts)
     except (OSError, InstallError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 2
 
     print(f"対象: {target}")
     print("モード: 適用" if args.apply else "モード: dry-run（ファイル変更なし）")
+    migration_sources_by_destination = {new: old for old, new in migrations}
     for relative, status in statuses.items():
         print(f"[{status}] {relative}")
         if relative in SPECIAL_FILES and status == "統合案を提示（既存ファイルは保持）":
             print(SPECIAL_FILES[relative])
-        else:
-            legacy_source = next(
-                (old for old, new in LEGACY_DOCS.items() if new == relative), None
+            continue
+        legacy_source = migration_sources_by_destination.get(relative)
+        moving_legacy = status.startswith(("移動（配布内容に差分あり:", "移動（旧配布内容を更新:"))
+        moved_legacy_version = status.startswith("移行済み旧版")
+        has_file_conflict = relative in conflicts
+        if moving_legacy or moved_legacy_version or has_file_conflict or status.startswith("更新（"):
+            current_path = (
+                target / legacy_source
+                if moving_legacy and legacy_source
+                else target / relative
             )
-            moving_legacy = status.startswith("移動（配布内容に差分あり:")
-            moved_legacy_version = status.startswith("移行済み旧版")
-            has_file_conflict = relative in conflicts and relative != ".agents/project.json"
-            if moving_legacy or moved_legacy_version or has_file_conflict:
-                current_path = (
-                    target / legacy_source
-                    if moving_legacy and legacy_source
-                    else target / relative
-                )
-                if current_path.is_file():
-                    source_text = source_path(relative).read_text(
-                        encoding="utf-8", errors="replace"
-                    ).splitlines(keepends=True)
-                    target_text = current_path.read_text(
-                        encoding="utf-8", errors="replace"
-                    ).splitlines(keepends=True)
-                    print(
-                        "".join(
-                            difflib.unified_diff(
-                                target_text,
-                                source_text,
-                                fromfile=f"既存 ({current_path.relative_to(target)})",
-                                tofile="AIDE配布内容",
-                            )
+            if relative not in (".gitignore", ".agents/project.json", PROJECT_TEMPLATE.as_posix()) and current_path.is_file():
+                source_text = source_path(relative).read_text(
+                    encoding="utf-8", errors="replace"
+                ).splitlines(keepends=True)
+                target_text = current_path.read_text(
+                    encoding="utf-8", errors="replace"
+                ).splitlines(keepends=True)
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            target_text,
+                            source_text,
+                            fromfile=f"既存 ({current_path.relative_to(target)})",
+                            tofile="AIDE配布内容",
                         )
                     )
+                )
+
+    for relative in legacy_conflicts:
+        print(f"[競合（旧配置を保持）] {relative} → {LEGACY_FILES[relative]} に統合してください")
 
     for relative in legacy_cleanup:
         if conflicts:
@@ -1468,6 +1621,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     additions = [path for path, status in statuses.items() if status == "追加"]
+    skill_updates = tuple(path for path, status in statuses.items() if status.startswith("更新（"))
     try:
         gitignore_append = None
         if ".gitignore" not in additions:
@@ -1484,13 +1638,13 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             if safe_destination(target, ".gitignore").read_bytes() != gitignore_append[0]:
                 raise InstallError("承認後に.gitignoreが変更されたため停止しました")
-        install(target, additions, migrations, legacy_cleanup, gitignore_append)
+        install(target, additions, migrations, legacy_cleanup, gitignore_append, skill_updates)
     except (OSError, InstallError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 2
     print(
         f"導入完了: {len(additions)}ファイルを追加、{len(migrations)}ファイルを移動、"
-        f"{len(legacy_cleanup)}ファイルの旧配置を削除しました。"
+        f"{len(skill_updates)}スキルを更新し、{len(legacy_cleanup)}ファイルの旧配置を削除しました。"
     )
     return 0
 
