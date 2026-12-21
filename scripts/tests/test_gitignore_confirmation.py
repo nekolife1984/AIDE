@@ -200,9 +200,9 @@ class GitignoreConfirmationTests(unittest.TestCase):
 
     def test_content_changed_before_append_rolls_back_installed_files(self):
         real_install = aide_install.install
-        def change_before_install(root, additions, migrations, cleanup, append):
+        def change_before_install(root, additions, migrations, cleanup, append, skill_updates=()):
             self.ignore.write_bytes(b"new user rule\n")
-            return real_install(root, additions, migrations, cleanup, append)
+            return real_install(root, additions, migrations, cleanup, append, skill_updates)
         with mock.patch.object(aide_install, "install", side_effect=change_before_install):
             code, output, _ = self.run_cli()
         self.assertNotEqual(code, 0, output)

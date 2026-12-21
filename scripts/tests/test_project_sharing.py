@@ -63,7 +63,7 @@ class SharingSkillContractTests(unittest.TestCase):
 
     def test_shared_schema_and_no_silent_local_override(self):
         skill = (ROOT / ".agents/skills/aide-init/SKILL.md").read_text()
-        doc = (ROOT / ".agents/docs/aide/03-project.md").read_text()
+        doc = (ROOT / ".agents/skills/aide-workflow/docs/03-project.md").read_text()
         for text in (skill, doc):
             self.assertIn("同じ値でも競合として停止", text)
             self.assertIn("フォールバックせず停止", text)
@@ -73,7 +73,7 @@ class SharingSkillContractTests(unittest.TestCase):
         self.assertIn("originと不一致", skill)
         self.assertIn("JSON内容が一致しなければ停止", doc)
         self.assertIn("リンク側で初期化・設定更新しない", doc)
-        self.assertIn("scripts/templates/project.json", doc)
+        self.assertIn("../../aide-init/project.json.template", doc)
 
 
 class NeutralDistributionTests(unittest.TestCase):
@@ -85,7 +85,7 @@ class NeutralDistributionTests(unittest.TestCase):
         self.target = self.root / "target"
         self.target.mkdir()
         relatives = set(aide_install.load_manifest()) | {
-            "scripts/templates/project.json", "scripts/templates/gitignore",
+            ".agents/skills/aide-init/project.json.template", "scripts/templates/gitignore",
             "scripts/aide_install_manifest.json", "scripts/aide_install.py",
             "package.json", "README.md", "bin/aide-install.js",
         }
@@ -126,7 +126,7 @@ class NeutralDistributionTests(unittest.TestCase):
         self.assertEqual(list(destination.parent.iterdir()), [destination])
 
     def test_contaminated_static_template_fails_before_any_writes(self):
-        (self.source / "scripts/templates/project.json").write_text(json.dumps(SHARED))
+        (self.source / ".agents/skills/aide-init/project.json.template").write_text(json.dumps(SHARED))
         code, output = self.apply()
         self.assertEqual(code, 2, output)
         self.assertNotIn(SENTINEL, output)
@@ -139,7 +139,7 @@ class NeutralDistributionTests(unittest.TestCase):
             neutral.replace('"title": null', '"title":"' + SENTINEL + '","title":null'),
         ):
             with self.subTest(payload_kind='duplicate-key'):
-                (self.source / "scripts/templates/project.json").write_text(payload)
+                (self.source / ".agents/skills/aide-init/project.json.template").write_text(payload)
                 code, output = self.apply()
                 self.assertEqual(code, 2, output)
                 self.assertNotIn(SENTINEL, output)
@@ -161,7 +161,7 @@ class NeutralDistributionTests(unittest.TestCase):
             paths = set(archive.getnames())
             self.assertNotIn("package/.agents/project.json", paths)
             self.assertNotIn("package/.agents/project.local.json", paths)
-            neutral = archive.extractfile("package/scripts/templates/project.json").read()
+            neutral = archive.extractfile("package/.agents/skills/aide-init/project.json.template").read()
             self.assertEqual(json.loads(neutral), aide_install.NEUTRAL_PROJECT_CONFIG)
             for member in archive.getmembers():
                 if member.isfile():
