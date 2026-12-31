@@ -133,6 +133,81 @@ class AideInstallTests(unittest.TestCase):
         after = {p.relative_to(self.target): p.read_bytes() for p in self.target.rglob("*") if p.is_file()}
         self.assertEqual(before, after)
 
+    def _create_legacy_skill_folders(self, root, names=("aide-init", "aide-workflow")):
+        for name in names:
+            folder = root / ".agents/skills" / name
+            folder.mkdir(parents=True)
+            (folder / "SKILL.md").write_text(f"legacy {name}\n", encoding="utf-8")
+
+    def test_legacy_skill_folders_are_reported_on_apply_and_kept(self):
+        self._create_legacy_skill_folders(self.target)
+
+        code, output = self.run_cli("--apply")
+
+        self.assertEqual(code, 0)
+        self.assertIn("[警告] 旧スキルフォルダが残っています", output)
+        self.assertIn(".agents/skills/aide-init", output)
+        self.assertIn(".agents/skills/aide-workflow", output)
+        self.assertIn("手動で削除", output)
+        for name in ("aide-init", "aide-workflow"):
+            legacy = self.target / ".agents/skills" / name / "SKILL.md"
+            self.assertEqual(legacy.read_text(encoding="utf-8"), f"legacy {name}\n")
+        for relative in aide_install.load_manifest():
+            self.assertTrue((self.target / relative).is_file(), relative)
+
+    def test_no_legacy_skill_warning_without_legacy_folders(self):
+        for args in (("--dry-run",), ("--apply",), ("--apply",)):
+            code, output = self.run_cli(*args)
+            self.assertEqual(code, 0)
+            self.assertNotIn("旧スキルフォルダが残っています", output)
+
+    def test_legacy_skill_warning_on_dry_run_does_not_modify_files(self):
+        self._create_legacy_skill_folders(self.target, names=("aide-workflow",))
+        before = {
+            p.relative_to(self.target): p.read_bytes()
+            for p in self.target.rglob("*")
+            if p.is_file()
+        }
+
+        code, output = self.run_cli("--dry-run")
+
+        self.assertEqual(code, 0)
+        self.assertIn("[警告] 旧スキルフォルダが残っています", output)
+        self.assertIn(".agents/skills/aide-workflow", output)
+        self.assertNotIn(".agents/skills/aide-init", output)
+        after = {
+            p.relative_to(self.target): p.read_bytes()
+            for p in self.target.rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(before, after)
+
+    def test_legacy_skill_warning_does_not_change_install_result(self):
+        self._create_legacy_skill_folders(self.target)
+        code, _ = self.run_cli("--apply")
+        installed = {
+            p.relative_to(self.target).as_posix(): p.read_bytes()
+            for p in self.target.rglob("*")
+            if p.is_file()
+            and not p.relative_to(self.target).as_posix().startswith(
+                (".agents/skills/aide-init/", ".agents/skills/aide-workflow/")
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as other:
+            other_root = Path(other)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                other_code = aide_install.main([str(other_root), "--apply"])
+            other_installed = {
+                p.relative_to(other_root).as_posix(): p.read_bytes()
+                for p in other_root.rglob("*")
+                if p.is_file()
+            }
+
+        self.assertEqual(code, other_code)
+        self.assertEqual(installed, other_installed)
+
     def test_historical_legacy_docs_report_diffs_and_unchanged_rerun_succeeds(self):
         fixture_dir = Path(__file__).parent / "fixtures/legacy_docs_71e41cc"
         fixtures = {
