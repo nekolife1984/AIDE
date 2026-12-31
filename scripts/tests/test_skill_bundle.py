@@ -183,24 +183,27 @@ class LegacyBundleTests(unittest.TestCase):
         # 配布ファイルを変更した世代ごとに直前世代のハッシュを登録し、
         # 未編集の旧版をインストーラー再実行で更新できる（#122、#130）。
         fixtures = Path(__file__).parent / "fixtures"
+        skill_files = (
+            ".agents/skills/aide/SKILL.md",
+            ".agents/skills/aide/docs/00_index.md",
+            ".agents/skills/aide/docs/02-issues.md",
+            ".agents/skills/aide/docs/03-project.md",
+            ".agents/skills/aide/docs/04-workflow.md",
+            ".agents/skills/aide/docs/07-review.md",
+            ".agents/skills/aide/references/init.md",
+        )
         expected_skill = {}
-        for generation, relatives in (
-            ("legacy_1f0d2da", (
-                ".agents/skills/aide/docs/03-project.md",
-                ".agents/skills/aide/references/init.md",
-            )),
-            ("legacy_88b2aa5", (
-                ".agents/skills/aide/SKILL.md",
-                ".agents/skills/aide/docs/03-project.md",
-                ".agents/skills/aide/docs/04-workflow.md",
-                ".agents/skills/aide/references/init.md",
-            )),
-        ):
-            for relative in relatives:
+        for generation in ("legacy_1f0d2da", "legacy_f443e29", "legacy_091d92f",
+                           "legacy_82f9113", "legacy_88b2aa5"):
+            for relative in skill_files:
                 digest = hashlib.sha256(
                     (fixtures / generation / relative).read_bytes().replace(b"\r\n", b"\n")
                 ).hexdigest()
-                expected_skill.setdefault(relative, set()).add(digest)
+                current = hashlib.sha256(
+                    (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+                ).hexdigest()
+                if digest != current:
+                    expected_skill.setdefault(relative, set()).add(digest)
         self.assertEqual(
             {relative: set(hashes) for relative, hashes in aide_install.LEGACY_SKILL_SHA256.items()},
             expected_skill,

@@ -583,6 +583,25 @@ class ProjectConfigResolutionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ContractStop, 'GH_REPO'):
                     resolve_documented_config(self.linked, dict(self.env, GH_REPO=value))
 
+    def test_host_normalization_and_gh_repo_rules_are_documented(self):
+        text = (ROOT / PROJECT_DOC).read_text(encoding='utf-8')
+        for phrase in (
+            'ホスト名の比較は小文字化して行い',
+            '末尾のドット付きホスト名（例：`github.com.`）は正規化せず、ホスト名として不正なものとして停止する',
+            '非443ポート（例：`github.example.com:8443`）は記録値に含めず、ポート付きの指定はホスト名として不正なものとして停止する',
+            'SSHのホストエイリアス（`~/.ssh/config`の`Host`別名）は照合の対象外とし',
+            '`GH_REPO`（`[HOST/]OWNER/REPO`形式）が設定されている場合は、宛先が寄らないよう照合の対象に含める',
+            '`GH_REPO`の不一致・形式不正は、`--repo`の明示では解消しない',
+            '`GH_REPO`を解除するか記録値と一致する値へ直すまで停止する',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+        init = (ROOT / '.agents/skills/aide/references/init.md').read_text(encoding='utf-8')
+        self.assertIn(
+            '不一致・形式不正の場合は`--repo`の明示では解消せず、解除するか一致する値へ直すまで進めない',
+            init,
+        )
+
     def test_windows_platform_does_not_stop_for_local_mode(self):
         self.local.chmod(0o644)
         with self.assertRaisesRegex(ContractStop, 'permissions are invalid'):

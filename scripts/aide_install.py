@@ -138,18 +138,42 @@ LEGACY_DOC_MIGRATION_SHA256 = {
 # 編集済みの旧ファイルはハッシュが一致せず、従来どおり競合で停止する。
 LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
     ".agents/skills/aide/SKILL.md": (
+        "5cfc4ab7ee3cc09a7cc90fb101a94c9eccb0d23d9077c76b166aca6e684aa668",  # 1f0d2da
+        "c0245c215ae744aa40d121db5009a268789c9e1ac45be97b9315ece57f261bbe",  # 091d92f
+        "89ae14b43a992f8559a6d6326b931c4e3a0b33df11cec16dea04597787593891",  # 82f9113
         "c352fd96df0790733837753a2b7f8021948c79213dade13e6d9e02155f03c3bc",  # 88b2aa5
+    ),
+    ".agents/skills/aide/docs/00_index.md": (
+        "7fbd9e590787504a61d85fc50b85296ee98106c55439590c249da8ee2b7ef196",  # 1f0d2da
+        "99a7c277ceaf9cc0a0e4b762118783c4e143821708f27a9059e0c8eaf768bf57",  # 091d92f
+        "85320cdf2014806468c83fc43dd2c609c80ebfb4606398bff1d638b744b1ddf7",  # 82f9113
+    ),
+    ".agents/skills/aide/docs/02-issues.md": (
+        "b86e46eac6082f45a18fb2aaf18a4f2be4500f76b536a7ee7bce71d98a984b78",  # 1f0d2da
+        "1e8cf23e598b812b393bf3dd2772d9adeee9a50324f6989d59b7598793cd04c9",  # 091d92f
+        "134afcbcd25a36c9a942b4d80a062eec4ab0bcf067628b4c923b35dca33b63c2",  # 82f9113
     ),
     ".agents/skills/aide/docs/03-project.md": (
         "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
+        "ae0ffed71fe4f4d0c09d2f5db3efecaf4e69b9f86f916acf53b56c798a6d51c4",  # f443e29
+        "361835ed8cde3890509e7fd68533d5375c644f1a1aaee80c261785a2df766638",  # 091d92f
         "f622f5201b338383b6fcf0e8df89c9a91b2d022c666a5b68d432f115c25c89ae",  # 88b2aa5
     ),
     ".agents/skills/aide/docs/04-workflow.md": (
+        "bb1cda00cc0967876f5654979cef7a738dfac118c9787e67e98ecb48fe387257",  # 1f0d2da
+        "4de55af9b652fe823cd698a0b59623076737cfd3f67252ee43dcd262f5aafd91",  # 091d92f
+        "90c30905deac1d742a8cc3194d6f11fedd9f9656b60dafa5091345ef7bf71b90",  # 82f9113
         "5a0b7b3a3a190a82063d4428fc0ce05ffe74908d94b0f87a9a542dc31e43c2f8",  # 88b2aa5
+    ),
+    ".agents/skills/aide/docs/07-review.md": (
+        "1f5ca7ae0fe6dde4f5f22fb08b49f07190f34aa1ed1728879e86458d20c2f939",  # 1f0d2da
+        "3e3bfc863fe8cf796dafc3806bb9be02ca8db7a6d9ce241a959632533c0b04ad",  # 091d92f
+        "6cff3e0bfc00393af4a3652ea0bc64ed236f3fdd74fd49b07468dc3b5c2dbc6a",  # 82f9113
     ),
     ".agents/skills/aide/references/init.md": (
         "7f51412f022def6e3081e959d339a08ddbc4f20a18442799cf168a693fac904c",  # 1f0d2da
-        "fd718ad9c18843684c42078578620fd5f399d11c0f54266719f39fbfb1ce13e4",  # 88b2aa5
+        "41512a05e4663d0a789f69a96ac9efe5c2582d84592a7279db333951dd333204",  # f443e29
+        "fd718ad9c18843684c42078578620fd5f399d11c0f54266719f39fbfb1ce13e4",  # 091d92f
     ),
 }
 # 入口aide1本への統一（#117）で配布を終了した旧スキルフォルダ。

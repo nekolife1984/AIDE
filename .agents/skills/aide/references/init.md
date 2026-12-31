@@ -214,7 +214,7 @@ gh auth refresh --hostname github.com --scopes project
 
 コマンド実行前に、`GH_HOST`（または明示したhostname）、`gh auth status`の対象アカウント、Repositoryの`origin` URLのホストが一致することを確認する。
 ホスト名の比較は小文字化して行い、末尾のドット付き・ポート付きの指定やSSHのホストエイリアスは実ホストと一致するものとして扱わない。
-`GH_REPO`が設定されている場合は、そのホスト部分（あれば）と`OWNER/REPO`も対象と一致することを確認し、一致しない場合は解除するか`--repo`を明示するまで進めない。
+`GH_REPO`が設定されている場合は、そのホスト部分（あれば）と`OWNER/REPO`も対象と一致することを確認し、不一致・形式不正の場合は`--repo`の明示では解消せず、解除するか一致する値へ直すまで進めない。
 比較境界の正本は[Project管理](../docs/03-project.md#読み取り専用の設定解決)とする。
 originは秘密情報を出さない形式で取得し、HTTPSならURLのauthority、SSHなら`[user@]host:path`のhost部分を比較する。
 GitHub.com利用時はoriginが`github.com`でなければ停止する。
