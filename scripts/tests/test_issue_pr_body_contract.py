@@ -45,7 +45,7 @@ class IssuePRBodyContractTests(unittest.TestCase):
             '関連Issueは `Closes #<番号>` で参照する',
             'Project登録まで行う',
             'Issue作成のみの依頼では着手許可を待つ',
-            'Statusを同期する',
+            'Statusと見取り図の項目（次にすること・待ち相手）を同期する',
             'PR提出までの依頼ならここで止め',
         ):
             with self.subTest(phrase=phrase):

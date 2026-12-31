@@ -1919,6 +1919,28 @@ class AideInstallTests(unittest.TestCase):
                 (aide_install.REPO_ROOT / relative).read_bytes(),
             )
 
+    def test_unedited_previous_distribution_is_updated_by_rerun(self):
+        # 直前世代（88b2aa5）の配布内容を置いた導入先でも、未編集なら
+        # 競合にせず現行配布内容へ更新できる（#130）。
+        self.assertEqual(self.run_cli("--apply")[0], 0)
+        fixture = Path(__file__).parent / "fixtures" / "legacy_88b2aa5"
+        legacy_files = (
+            ".agents/skills/aide/SKILL.md",
+            ".agents/skills/aide/docs/03-project.md",
+            ".agents/skills/aide/docs/04-workflow.md",
+            ".agents/skills/aide/references/init.md",
+        )
+        for relative in legacy_files:
+            (self.target / relative).write_bytes((fixture / relative).read_bytes())
+        code, output = self.run_cli("--apply")
+        self.assertEqual(code, 0, output)
+        for relative in legacy_files:
+            self.assertIn(f"[更新（旧配布スキル）] {relative}", output)
+            self.assertEqual(
+                (self.target / relative).read_bytes(),
+                (aide_install.REPO_ROOT / relative).read_bytes(),
+            )
+
     def test_edited_legacy_distribution_still_conflicts(self):
         self.assertEqual(self.run_cli("--apply")[0], 0)
         fixture = Path(__file__).parent / "fixtures" / "legacy_1f0d2da"

@@ -111,7 +111,7 @@ def origin_identity(raw):
     return host, path
 
 
-def resolve_documented_config(cwd, env, platform=None):
+def resolve_documented_config(cwd, env, platform=None, hostname=None):
     """正本文書の読み取り専用手順を、成功／停止条件まで実行する。
 
     platformはOS名（os.name相当）で、テストがWindows相当の判定を再現するために使う。
@@ -173,7 +173,7 @@ def resolve_documented_config(cwd, env, platform=None):
             raise ContractStop('Initialize from the primary working tree')
         return primary, None
     if shared_value not in (TEMPLATE, LEGACY_TEMPLATE):
-        validate_live_config(shared_value, identities[0], env)
+        validate_live_config(shared_value, identities[0], env, hostname)
         if os.path.lexists(local):
             raise ContractStop('Shared and local configuration conflict')
         for path in {current, primary}:
@@ -200,7 +200,7 @@ def resolve_documented_config(cwd, env, platform=None):
     )
     if tracked or ignored.returncode:
         raise ContractStop('Local configuration is not private to the clone')
-    validate_live_config(config_json(local), identities[0], env)
+    validate_live_config(config_json(local), identities[0], env, hostname)
     return primary, local
 
 
@@ -210,17 +210,44 @@ HOST_PATTERN = re.compile(
 )
 
 
-def effective_host(env):
-    """GH_HOSTがあればその値、なければghの既定であるgithub.comを返す。"""
-    if 'GH_HOST' not in env:
-        return 'github.com'
-    host = env['GH_HOST']
+def normalize_host(host, label):
+    """小文字化して比較する。末尾ドット・ポート付きは不正として停止する。"""
     if not isinstance(host, str) or not HOST_PATTERN.fullmatch(host.lower()) or len(host) > 253:
-        raise ContractStop('GH_HOST is not a valid hostname')
+        raise ContractStop(f'{label} is not a valid hostname')
     return host.lower()
 
 
-def validate_live_config(value, identity, env):
+def effective_host(env, hostname=None):
+    """GH_HOST・明示hostname・ghの既定の順で実効ホストを決める。"""
+    candidates = []
+    if 'GH_HOST' in env:
+        candidates.append(normalize_host(env['GH_HOST'], 'GH_HOST'))
+    if hostname is not None:
+        candidates.append(normalize_host(hostname, '--hostname'))
+    if len(set(candidates)) > 1:
+        raise ContractStop('GH_HOST and --hostname do not match')
+    return candidates[0] if candidates else 'github.com'
+
+
+def check_gh_repo(env, recorded_host, repository):
+    """GH_REPOのホスト部分（あれば）とOWNER/REPOを記録値と照合する。"""
+    if 'GH_REPO' not in env:
+        return
+    value = env['GH_REPO']
+    parts = value.split('/') if isinstance(value, str) else []
+    if len(parts) == 3:
+        host, owner, repo = parts
+        if normalize_host(host, 'GH_REPO') != recorded_host:
+            raise ContractStop('GH_REPO host does not match the recorded host')
+    elif len(parts) == 2:
+        owner, repo = parts
+    else:
+        raise ContractStop('GH_REPO is not a valid [HOST/]OWNER/REPO value')
+    if f'{owner}/{repo}' != repository:
+        raise ContractStop('GH_REPO does not match the recorded repository')
+
+
+def validate_live_config(value, identity, env, hostname=None):
     project = value.get('project') if isinstance(value, dict) else None
     # host欄のない既存設定（旧形式）は互換として読み、記録値の代わりに
     # originホストと実効ホストの一致で照合する。新規書き込みではhost必須。
@@ -251,8 +278,9 @@ def validate_live_config(value, identity, env):
         or recorded != identity[0].lower()
     ):
         raise ContractStop('Recorded host does not match the origin host')
-    if effective_host(env) != recorded:
+    if effective_host(env, hostname) != recorded:
         raise ContractStop('GH_HOST does not match the recorded host')
+    check_gh_repo(env, recorded, value['repository'])
 
 
 def extract_commands():
@@ -477,6 +505,83 @@ class ProjectConfigResolutionTests(unittest.TestCase):
         self.assertEqual(resolve_documented_config(self.primary, self.env), (self.primary, None))
         with self.assertRaisesRegex(ContractStop, 'Initialize from the primary'):
             resolve_documented_config(self.linked, self.env)
+
+    def test_mixed_legacy_and_current_neutral_resolve_as_equivalent(self):
+        # 主側旧中立値・リンク側現行中立値の混在（および逆）も等価として通る。
+        for primary_value, linked_value in (
+            (LEGACY_TEMPLATE, TEMPLATE),
+            (TEMPLATE, LEGACY_TEMPLATE),
+        ):
+            with self.subTest(primary_legacy=primary_value is LEGACY_TEMPLATE):
+                (self.primary / '.agents/project.json').write_text(json.dumps(primary_value))
+                (self.linked / '.agents/project.json').write_text(json.dumps(linked_value))
+                self.assertEqual(
+                    resolve_documented_config(self.linked, self.env),
+                    (self.primary, self.local),
+                )
+
+    def test_shared_enterprise_host_is_matched(self):
+        self.set_origin_host('github.example.com')
+        self.local.unlink()
+        for root in (self.primary, self.linked):
+            (root / '.agents/project.json').write_text(json.dumps(self.enterprise_live()))
+        self.assertEqual(
+            resolve_documented_config(
+                self.linked, dict(self.env, GH_HOST='github.example.com')),
+            (self.primary, self.primary / '.agents/project.json'),
+        )
+        for env in (self.env, dict(self.env, GH_HOST='github.com')):
+            with self.subTest(gh_host=env.get('GH_HOST')):
+                with self.assertRaisesRegex(ContractStop, 'GH_HOST'):
+                    resolve_documented_config(self.linked, env)
+
+    def test_explicit_hostname_mismatch_stops(self):
+        self.set_origin_host('github.example.com')
+        self.write_live(self.enterprise_live())
+        self.assertEqual(
+            resolve_documented_config(self.linked, self.env, hostname='github.example.com'),
+            (self.primary, self.local),
+        )
+        with self.assertRaisesRegex(ContractStop, 'GH_HOST'):
+            resolve_documented_config(self.linked, self.env, hostname='github.com')
+        with self.assertRaisesRegex(ContractStop, 'do not match'):
+            resolve_documented_config(
+                self.linked,
+                dict(self.env, GH_HOST='github.example.com'),
+                hostname='github.com',
+            )
+
+    def test_host_comparison_normalizes_case_and_rejects_dot_and_port(self):
+        self.assertEqual(
+            resolve_documented_config(self.linked, dict(self.env, GH_HOST='GitHub.COM')),
+            (self.primary, self.local),
+        )
+        for host in ('github.com.', 'github.com:443', 'github.com:8443'):
+            with self.subTest(host=host):
+                with self.assertRaisesRegex(ContractStop, 'not a valid hostname'):
+                    resolve_documented_config(self.linked, dict(self.env, GH_HOST=host))
+
+    def test_gh_repo_is_matched_against_recorded_host_and_repository(self):
+        for value in (
+            'fixture-owner/fixture-repository',
+            'github.com/fixture-owner/fixture-repository',
+            'GitHub.com/fixture-owner/fixture-repository',
+        ):
+            with self.subTest(gh_repo=value):
+                self.assertEqual(
+                    resolve_documented_config(self.linked, dict(self.env, GH_REPO=value)),
+                    (self.primary, self.local),
+                )
+        for value in (
+            'github.example.com/fixture-owner/fixture-repository',
+            'other-owner/fixture-repository',
+            'fixture-owner/other-repository',
+            'not-a-repo',
+            '',
+        ):
+            with self.subTest(gh_repo=value):
+                with self.assertRaisesRegex(ContractStop, 'GH_REPO'):
+                    resolve_documented_config(self.linked, dict(self.env, GH_REPO=value))
 
     def test_windows_platform_does_not_stop_for_local_mode(self):
         self.local.chmod(0o644)
