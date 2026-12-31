@@ -123,7 +123,7 @@ class ApprovalRecordContractTests(unittest.TestCase):
                 '| 承認 | 承認者、日時、何を、対象の版、条件・範囲 | [開発フロー](04-workflow.md#承認記録の定型) |',
             ),
             'docs/00_index.md': (
-                '起票から完了まで、承認記録と失効条件',
+                '起票から完了まで、着手判定・承認記録と失効条件',
             ),
             'SKILL.md': (
                 '[承認記録](docs/04-workflow.md#承認の関所と記録)',
