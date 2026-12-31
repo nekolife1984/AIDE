@@ -180,8 +180,23 @@ class LegacyBundleTests(unittest.TestCase):
             {relative: set(hashes) for relative, hashes in aide_install.LEGACY_FILE_SHA256.items()},
             expected,
         )
-        # 入口aide1本への統一で旧スキル名の配布は終了し、現行世代ハッシュは未登録。
-        self.assertEqual(aide_install.LEGACY_SKILL_SHA256, {})
+        # ホスト永続化（#122）で変更した配布ファイルは、直前世代（1f0d2da）の
+        # ハッシュを登録し、未編集の旧版をインストーラー再実行で更新できる。
+        legacy_1f0d2da = Path(__file__).parent / "fixtures" / "legacy_1f0d2da"
+        self.assertEqual(
+            {relative: set(hashes) for relative, hashes in aide_install.LEGACY_SKILL_SHA256.items()},
+            {
+                relative: {
+                    hashlib.sha256(
+                        (legacy_1f0d2da / relative).read_bytes().replace(b"\r\n", b"\n")
+                    ).hexdigest(),
+                }
+                for relative in (
+                    ".agents/skills/aide/docs/03-project.md",
+                    ".agents/skills/aide/references/init.md",
+                )
+            },
+        )
 
     def test_staged_legacy_migration_updates_unedited_documents(self):
         for fixture in EARLIEST_FIXTURES.glob("*.md"):
