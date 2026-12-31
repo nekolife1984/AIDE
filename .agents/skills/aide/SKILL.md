@@ -19,6 +19,7 @@ GitHub Projectの初期化・照合、Issueの起票・対応、開発変更、�
 
 1. 依頼文に作業の終了境界が明記されているか確認する。
    未指定・曖昧なら[正本の依頼範囲ルール](docs/04-workflow.md#依頼範囲の確認)にある選択肢（Issue作成・Project登録まで／実装・検証・PR提出まで／PRのマージとIssue・Projectの完了まで）を示して確認し、回答まで範囲に依存する操作を止める。
+   初期化のみの依頼では、終了境界は初期化の完了に定まるため、この確認は不要。
 2. リポジトリルートで `git status --short --branch` を確認し、対象Repository・既存の変更を特定する。
 3. [ブランチ](docs/01-branches.md)、[情報保護](docs/06-security.md)、[コミット](docs/08-commit-messages.md)を確認する。
    工程ごとの参照は、これらの共通ルールを省略するためのものではない。
