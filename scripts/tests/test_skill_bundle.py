@@ -180,22 +180,33 @@ class LegacyBundleTests(unittest.TestCase):
             {relative: set(hashes) for relative, hashes in aide_install.LEGACY_FILE_SHA256.items()},
             expected,
         )
-        # ホスト永続化（#122）で変更した配布ファイルは、直前世代（1f0d2da）の
-        # ハッシュを登録し、未編集の旧版をインストーラー再実行で更新できる。
-        legacy_1f0d2da = Path(__file__).parent / "fixtures" / "legacy_1f0d2da"
+        # 配布ファイルを変更した世代ごとに直前世代のハッシュを登録し、
+        # 未編集の旧版をインストーラー再実行で更新できる（#122、#130）。
+        fixtures = Path(__file__).parent / "fixtures"
+        skill_files = (
+            ".agents/skills/aide/SKILL.md",
+            ".agents/skills/aide/docs/00_index.md",
+            ".agents/skills/aide/docs/02-issues.md",
+            ".agents/skills/aide/docs/03-project.md",
+            ".agents/skills/aide/docs/04-workflow.md",
+            ".agents/skills/aide/docs/07-review.md",
+            ".agents/skills/aide/references/init.md",
+        )
+        expected_skill = {}
+        for generation in ("legacy_1f0d2da", "legacy_f443e29", "legacy_091d92f",
+                           "legacy_82f9113", "legacy_88b2aa5"):
+            for relative in skill_files:
+                digest = hashlib.sha256(
+                    (fixtures / generation / relative).read_bytes().replace(b"\r\n", b"\n")
+                ).hexdigest()
+                current = hashlib.sha256(
+                    (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+                ).hexdigest()
+                if digest != current:
+                    expected_skill.setdefault(relative, set()).add(digest)
         self.assertEqual(
             {relative: set(hashes) for relative, hashes in aide_install.LEGACY_SKILL_SHA256.items()},
-            {
-                relative: {
-                    hashlib.sha256(
-                        (legacy_1f0d2da / relative).read_bytes().replace(b"\r\n", b"\n")
-                    ).hexdigest(),
-                }
-                for relative in (
-                    ".agents/skills/aide/docs/03-project.md",
-                    ".agents/skills/aide/references/init.md",
-                )
-            },
+            expected_skill,
         )
 
     def test_staged_legacy_migration_updates_unedited_documents(self):

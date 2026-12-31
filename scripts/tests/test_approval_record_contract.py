@@ -38,6 +38,7 @@ class ApprovalRecordContractTests(unittest.TestCase):
             '- 記録者：<承認者本人／代理記録した担当と、承認を受けた経路>',
             '承認していないものを承認済みと書かない',
             '代理記録では承認者の判断を要約し、条件や留保を落とさない',
+            'AIが承認記録を代理記録する場合は、[AIによるコメント](02-issues.md#aiによるコメント)の表示をコメント冒頭に付ける',
             '過去の承認記録は書き換えない',
             '撤回・条件変更・再承認は新しい記録として追記し、どの記録を置き換えるかを示す',
         ):
@@ -47,11 +48,11 @@ class ApprovalRecordContractTests(unittest.TestCase):
     def test_binding_and_record_destination_per_gate(self):
         text = read('docs/04-workflow.md')
         for phrase in (
-            '| 着手 | Issue番号、Issue本文の最終更新日時、目的・完了条件の要点。仕様リビジョンがある場合はその項目IDとリビジョン | Issueコメント |',
-            '| 推奨実施 | 実施する推奨指摘の特定（レビュー記録への参照と指摘の要約）、実施前の対象コミット | Issueコメント。PR上の提案はPRコメント、またはコメントのみのPRレビュー（Approveにしない） |',
+            '| 着手 | Issue番号、Issue本文の最終更新日時、目的・完了条件・非対象の要点。仕様リビジョンがある場合はその項目IDとリビジョン | Issueコメント |',
+            '| 推奨実施 | 実施する推奨指摘の特定（レビュー記録への参照と指摘の要約）、実施前の対象コミットの完全なSHA | Issueコメント。PR上の提案はPRコメント、またはコメントのみのPRレビュー（Approveにしない） |',
             '| マージ | PR番号、headの完全なSHA。必要に応じてbaseの完全なSHA | PRレビュー（Approve）またはPRコメント。PR作成前の条件付き承認はIssueコメント |',
             '| リリース | リリース対象の完全なSHA、タグ名（作成済みの場合） | Issueコメント |',
-            '| 例外判断 | 例外を認める対象と、その版（Issue本文・仕様リビジョン・対象コミットのうち該当するもの） | Issueコメント |',
+            '| 例外判断 | 例外を認める対象と、その版を特定する識別子（Issue番号とIssue本文の最終更新日時、仕様の項目IDとリビジョン、対象コミットの完全なSHAのうち該当するもの） | Issueコメント |',
             '推奨実施の承認をApproveで記録しない',
             'Approveはマージ承認として数えられ、実施で差分が変わった後も残ると、失効したはずの承認でマージできてしまうためである',
             'PR本文は編集で版が動くため、承認記録の置き場所にしない',
@@ -82,6 +83,7 @@ class ApprovalRecordContractTests(unittest.TestCase):
     def test_changes_not_requiring_reconfirmation(self):
         text = read('docs/04-workflow.md')
         for phrase in (
+            '失効しないのは、対象の版と条件・範囲が実質的に変わらない変更だけであり、上の失効条件のいずれかに当たる場合は失効を優先する',
             '次の変更は、対象の版と条件・範囲が実質的に変わらないため、再確認を要しない',
             '誤字・書式・リンクの修正など、意味を変えない編集',
             '進捗・レビュー・承認など記録の追記',
