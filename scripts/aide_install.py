@@ -133,15 +133,23 @@ LEGACY_DOC_MIGRATION_SHA256 = {
 }
 
 # 未編集の旧配布スキルだけを同パスで更新する。
-# ホスト永続化（#122）で変更した配布ファイルについて、直前世代（1f0d2da）の
-# ハッシュを登録し、閉域環境でもインストーラー再実行で更新できるようにする。
+# 配布ファイルを変更する世代ごとに、直前世代のハッシュをここへ登録し、
+# 閉域環境でもインストーラー再実行で更新できるようにする。
 # 編集済みの旧ファイルはハッシュが一致せず、従来どおり競合で停止する。
 LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
+    ".agents/skills/aide/SKILL.md": (
+        "c352fd96df0790733837753a2b7f8021948c79213dade13e6d9e02155f03c3bc",  # 88b2aa5
+    ),
     ".agents/skills/aide/docs/03-project.md": (
         "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
+        "f622f5201b338383b6fcf0e8df89c9a91b2d022c666a5b68d432f115c25c89ae",  # 88b2aa5
+    ),
+    ".agents/skills/aide/docs/04-workflow.md": (
+        "5a0b7b3a3a190a82063d4428fc0ce05ffe74908d94b0f87a9a542dc31e43c2f8",  # 88b2aa5
     ),
     ".agents/skills/aide/references/init.md": (
         "7f51412f022def6e3081e959d339a08ddbc4f20a18442799cf168a693fac904c",  # 1f0d2da
+        "fd718ad9c18843684c42078578620fd5f399d11c0f54266719f39fbfb1ce13e4",  # 88b2aa5
     ),
 }
 # 入口aide1本への統一（#117）で配布を終了した旧スキルフォルダ。
