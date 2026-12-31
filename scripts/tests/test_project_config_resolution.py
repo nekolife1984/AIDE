@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT_DOC = Path('.agents/skills/aide-workflow/docs/03-project.md')
+PROJECT_DOC = Path('.agents/skills/aide/docs/03-project.md')
 DISCOVERY_COMMANDS = (
     'git rev-parse --is-bare-repository',
     'git rev-parse --path-format=absolute --show-toplevel',
@@ -161,7 +161,7 @@ def resolve_documented_config(cwd, env, platform=None):
     local = primary / '.agents/project.local.json'
     if shared_value is None:
         if os.path.lexists(local):
-            raise ContractStop('Local-only configuration requires aide-init')
+            raise ContractStop('Local-only configuration requires initialization')
         if current != primary:
             raise ContractStop('Initialize from the primary working tree')
         return primary, None
@@ -294,15 +294,15 @@ class ProjectConfigResolutionTests(unittest.TestCase):
         ):
             with self.subTest(contract=contract):
                 self.assertIn(contract, document)
-        for path in ('AGENTS.md', '.agents/skills/aide-init/AGENTS.md.template', '.agents/skills/aide-workflow/SKILL.md'):
+        for path in ('AGENTS.md', '.agents/skills/aide/AGENTS.md.template', '.agents/skills/aide/SKILL.md'):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text()
                 self.assertIn('03-project.md#読み取り専用の設定解決', text)
                 self.assertIn('主作業ツリー', text)
                 self.assertNotIn('ローカル設定がなくテンプレート設定の `project` が `null` の場合は', text)
-        init = (ROOT / '.agents/skills/aide-init/SKILL.md').read_text()
+        init = (ROOT / '.agents/skills/aide/references/init.md').read_text()
         self.assertIn('03-project.md#読み取り専用の設定解決', init)
-        self.assertIn('aide-init`は主作業ツリーからのみ実行', init)
+        self.assertIn('初期化手順は主作業ツリーからのみ実行', init)
 
     def test_linked_local_configuration_is_rejected_without_fallback(self):
         override = self.linked / '.agents/project.local.json'
@@ -417,7 +417,7 @@ class ProjectConfigResolutionTests(unittest.TestCase):
             (base / '.agents/project.json').unlink()
         before = self.snapshot()
         for cwd in (self.primary, self.linked):
-            with self.assertRaisesRegex(ContractStop, 'Local-only configuration requires aide-init'):
+            with self.assertRaisesRegex(ContractStop, 'Local-only configuration requires initialization'):
                 resolve_documented_config(cwd, self.env)
         self.assertEqual(self.snapshot(), before)
 

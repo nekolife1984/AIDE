@@ -102,7 +102,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertFalse((self.target / ".agents/project.local.json").exists())
 
     def test_workflow_skill_is_distributed_with_resolvable_guidance(self):
-        relative = ".agents/skills/aide-workflow/SKILL.md"
+        relative = ".agents/skills/aide/SKILL.md"
         code, output = self.run_cli("--dry-run")
         self.assertEqual(code, 0)
         self.assertIn(relative, output)
@@ -112,7 +112,7 @@ class AideInstallTests(unittest.TestCase):
         skill = self.target / relative
         self.assertTrue(skill.is_file())
         self.assertEqual(skill.read_bytes(), (aide_install.REPO_ROOT / relative).read_bytes())
-        template = self.target / ".agents/skills/aide-init/AGENTS.md.template"
+        template = self.target / ".agents/skills/aide/AGENTS.md.template"
         self.assertTrue(template.is_file())
         self.assertIn(relative, template.read_text(encoding="utf-8"))
         self.assertFalse((self.target / "AGENTS.md").exists())
@@ -204,7 +204,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertEqual(before_rerun, after_rerun)
 
     def test_edited_historical_migration_target_remains_a_conflict(self):
-        relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        relative = ".agents/skills/aide/docs/01-branches.md"
         historical = (
             Path(__file__).parent
             / "fixtures/legacy_docs_71e41cc/01-branches.md"
@@ -247,7 +247,7 @@ class AideInstallTests(unittest.TestCase):
 
     def test_migrated_legacy_doc_preserves_root_relative_convention_link(self):
         old_relative = ".agents/docs/01-branches.md"
-        new_relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new_relative = ".agents/skills/aide/docs/01-branches.md"
         convention = self.target / "docs/convention.md"
         convention.parent.mkdir(parents=True)
         convention.write_text("# Conventions\n", encoding="utf-8")
@@ -281,7 +281,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("  > > ```\n  > [Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -304,7 +304,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("  [Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -323,7 +323,7 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 0, output)
         self.assertEqual(
-            (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8"),
+            (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8"),
             original,
         )
 
@@ -339,7 +339,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn(
             '[Conventions](../../../../docs/convention.md "reference")',
             migrated.read_text(encoding="utf-8"),
@@ -360,7 +360,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Page](../../docs/missing.md", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -377,7 +377,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn(
             'href="../../../../docs/page.md?x=1&amp;copy;=1#section"', content
@@ -396,7 +396,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn(
             "[Page](../../../../docs/page.md?x=1&amp;copy;=1#frag&amp;copy;=2)", content
@@ -441,7 +441,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -463,7 +463,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("  > > [Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -479,7 +479,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         from cmarkgfm import cmark, github_flavored_markdown_to_html
         from html.parser import HTMLParser
 
@@ -520,7 +520,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -540,7 +540,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
     def test_migration_ignores_escaped_html_tag_but_rewrites_real_neighbor(self):
@@ -558,7 +558,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("\\<a href=\"../../docs/missing.md\">literal</a>", content)
         self.assertIn('href="../../../../docs/convention.md"', content)
 
@@ -578,7 +578,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[bad]: <../../docs/missing<fake.md>", content)
         self.assertIn("[good]: <../../../../docs/convention%20file.md>", content)
 
@@ -594,7 +594,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[Conventions](<../../../../docs/convention%20file.md>)", content)
 
     def test_migration_ignores_inline_angle_destination_with_line_ending(self):
@@ -612,7 +612,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[linebreak](<../../docs/missing\npath>)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -634,7 +634,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("> ```\n[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -656,7 +656,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -678,7 +678,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("  > [Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -695,7 +695,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("# [Conventions](../../../../docs/convention.md) `", content)
 
@@ -716,7 +716,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("> [Example](../../docs/missing.md) `", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
 
@@ -737,7 +737,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("before <textarea><!--", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
         self.assertIn('href="../../../../docs/convention.md"', content)
@@ -759,7 +759,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -783,7 +783,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn('<script src="../../../../docs/script.js">', content)
         self.assertIn("const example = '<a href=\"../../docs/missing.md\">';", content)
@@ -807,7 +807,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -830,7 +830,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("---not-a-break\n[reference]: ../../docs/missing.md", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -850,7 +850,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Malformed](<../../docs/missing<fake.md>)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -872,7 +872,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
         self.assertIn("> ```\n> example code\n", content)
@@ -892,7 +892,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn('<span data-note="[demo](../../docs/missing.md)">text</span>', content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -914,7 +914,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -935,7 +935,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
         self.assertIn("- ```\n  example code\n", content)
@@ -952,7 +952,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[page]: <../../../../docs/foo%3Ebar.md>", content)
         self.assertIn("[page]", content)
 
@@ -973,7 +973,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("> [convention]: ../../../../docs/convention.md", content)
 
     def test_migration_rewrites_reference_definition_after_list_comment(self):
@@ -993,7 +993,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("  [convention]: ../../../../docs/convention.md", content)
 
     def test_migration_rewrites_reference_definition_with_escaped_closing_bracket_label(self):
@@ -1009,7 +1009,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn(f"[{label}]: ../../../../docs/convention.md", content)
 
     def test_migration_rewrites_reference_definition_after_html_comment(self):
@@ -1029,7 +1029,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        content = (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8")
+        content = (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8")
         self.assertIn("[convention]: ../../../../docs/convention.md", content)
         self.assertIn("[convention]", content)
 
@@ -1049,7 +1049,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[conventions]: ../../../../docs/convention.md", content)
 
@@ -1069,7 +1069,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn(
             "[conventions]: ../../../../docs/convention.md",
             migrated.read_text(encoding="utf-8"),
@@ -1092,7 +1092,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn('href="../../../../docs/convention.md"', content)
         self.assertIn("[Example](../../docs/missing.md)", content)
@@ -1109,7 +1109,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("> [conventions]: ../../../../docs/convention.md", content)
         self.assertEqual((migrated.parent / "../../../../docs/convention.md").resolve(), convention.resolve())
@@ -1126,7 +1126,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("- [conventions]: ../../../../docs/convention.md", content)
         self.assertEqual((migrated.parent / "../../../../docs/convention.md").resolve(), convention.resolve())
@@ -1145,7 +1145,7 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 0, output)
         self.assertEqual(
-            (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8"),
+            (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8"),
             original,
         )
 
@@ -1163,7 +1163,7 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 0, output)
         self.assertEqual(
-            (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8"),
+            (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8"),
             original,
         )
 
@@ -1179,7 +1179,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("リンク先が存在しません", output)
         self.assertEqual(legacy.read_text(encoding="utf-8"), original)
-        self.assertFalse((self.target / ".agents/skills/aide-workflow/docs/01-branches.md").exists())
+        self.assertFalse((self.target / ".agents/skills/aide/docs/01-branches.md").exists())
 
     def test_migration_rewrites_link_after_unclosed_comment_marker_in_multiline_code_span(self):
         convention = self.target / "docs/convention.md"
@@ -1197,7 +1197,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn("[Conventions](../../../../docs/convention.md)", migrated.read_text(encoding="utf-8"))
 
     def test_migration_rewrites_link_after_comment_marker_inside_quoted_html_attribute(self):
@@ -1215,7 +1215,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn('<span data-note="<!--">example</span>', content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -1235,7 +1235,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn("[Section](../../../../docs/page.md#section)", migrated.read_text(encoding="utf-8"))
 
     def test_migration_preserves_escaped_question_as_query_delimiter(self):
@@ -1253,7 +1253,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn(
             "[Section](../../../../docs/page.md?view=print#section)",
             migrated.read_text(encoding="utf-8"),
@@ -1270,7 +1270,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("../../../../docs/foo%26bar.md", content)
         self.assertEqual((migrated.parent / "../../../../docs/foo&bar.md").resolve(), target.resolve())
@@ -1286,7 +1286,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn('href="../../../../docs/foo%26bar.md"', content)
         self.assertEqual((migrated.parent / "../../../../docs/foo&bar.md").resolve(), target.resolve())
@@ -1308,7 +1308,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("リンク先が存在しません", output)
         self.assertTrue(legacy.is_file())
-        self.assertFalse((self.target / ".agents/skills/aide-workflow/docs/01-branches.md").exists())
+        self.assertFalse((self.target / ".agents/skills/aide/docs/01-branches.md").exists())
         self.assertEqual(legacy.read_text(encoding="utf-8"), original)
 
     def test_migration_rejects_broken_link_after_fence_with_unclosed_comment(self):
@@ -1338,7 +1338,7 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 0, output)
         self.assertEqual(
-            (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8"),
+            (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8"),
             original,
         )
 
@@ -1360,7 +1360,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("[Example](../../docs/missing.md)", content)
         self.assertIn("[Conventions](../../../../docs/convention.md)", content)
@@ -1379,7 +1379,7 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 0, output)
         self.assertEqual(
-            (self.target / ".agents/skills/aide-workflow/docs/01-branches.md").read_text(encoding="utf-8"),
+            (self.target / ".agents/skills/aide/docs/01-branches.md").read_text(encoding="utf-8"),
             original,
         )
 
@@ -1397,7 +1397,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn(
             "../../../../docs/foo%23bar%3Fq.md?mode=1#section",
             migrated.read_text(encoding="utf-8"),
@@ -1410,9 +1410,9 @@ class AideInstallTests(unittest.TestCase):
         legacy_target = self.target / ".agents/docs/02-issues.md"
         legacy_target.parent.mkdir(parents=True)
         legacy_target.write_text("# Issues\n", encoding="utf-8")
-        canonical_target = ".agents/skills/aide-workflow/docs/02-issues.md"
+        canonical_target = ".agents/skills/aide/docs/02-issues.md"
         old = ".agents/docs/01-branches.md"
-        new = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new = ".agents/skills/aide/docs/01-branches.md"
         content = b"[Issues](02-issues.md)\n"
 
         rewritten = aide_install._preserve_migrated_links(
@@ -1436,7 +1436,7 @@ class AideInstallTests(unittest.TestCase):
         legacy = legacy_dir / "01-branches.md"
         canonical_target = canonical_dir / "02-issues.md"
         canonical_target.write_bytes(
-            aide_install.source_path(".agents/skills/aide-workflow/docs/02-issues.md").read_bytes()
+            aide_install.source_path(".agents/skills/aide/docs/02-issues.md").read_bytes()
         )
         legacy.write_text("[Issues](02-issues.md#起票)\n", encoding="utf-8")
 
@@ -1463,7 +1463,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("![icon](../../../../docs/image.png)", content)
         self.assertEqual(
@@ -1481,7 +1481,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         content = migrated.read_text(encoding="utf-8")
         self.assertIn("../../../../docs/foo%28bar%29.md", content)
         self.assertEqual(
@@ -1500,7 +1500,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertEqual(migrated.read_text(encoding="utf-8"), original)
 
     def test_migration_scans_real_html_href_attribute(self):
@@ -1514,7 +1514,7 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertIn('href="../../../../docs/page.md"', migrated.read_text(encoding="utf-8"))
 
     def test_migration_does_not_treat_backtick_with_invalid_info_string_as_fence(self):
@@ -1528,7 +1528,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("修正が必要", output)
         self.assertTrue(legacy.is_file())
-        self.assertFalse((self.target / ".agents/skills/aide-workflow/docs/01-branches.md").exists())
+        self.assertFalse((self.target / ".agents/skills/aide/docs/01-branches.md").exists())
         self.assertEqual(legacy.read_text(encoding="utf-8"), original)
 
     def test_migration_does_not_treat_tab_indented_backticks_as_fence(self):
@@ -1542,7 +1542,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("修正が必要", output)
         self.assertTrue(legacy.is_file())
-        self.assertFalse((self.target / ".agents/skills/aide-workflow/docs/01-branches.md").exists())
+        self.assertFalse((self.target / ".agents/skills/aide/docs/01-branches.md").exists())
         self.assertEqual(legacy.read_text(encoding="utf-8"), original)
 
     def test_migration_link_to_cleaned_legacy_duplicate_targets_canonical_file(self):
@@ -1556,7 +1556,7 @@ class AideInstallTests(unittest.TestCase):
         legacy_source.write_text("[Issues](02-issues.md#setup)\n", encoding="utf-8")
         legacy_target.write_bytes((Path(__file__).parent / "fixtures/legacy_docs_71e41cc/02-issues.md").read_bytes())
         canonical_target.write_bytes(
-            aide_install.source_path(".agents/skills/aide-workflow/docs/02-issues.md").read_bytes()
+            aide_install.source_path(".agents/skills/aide/docs/02-issues.md").read_bytes()
         )
 
         code, output = self.run_cli("--apply")
@@ -1585,12 +1585,12 @@ class AideInstallTests(unittest.TestCase):
         code, output = self.run_cli("--apply")
 
         self.assertEqual(code, 0, output)
-        migrated = self.target / ".agents/skills/aide-workflow/docs/01-branches.md"
+        migrated = self.target / ".agents/skills/aide/docs/01-branches.md"
         self.assertEqual(migrated.read_text(encoding="utf-8"), original)
 
     def test_migration_preserves_sibling_fragments_external_links_and_code_examples(self):
         old_relative = ".agents/docs/01-branches.md"
-        new_relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new_relative = ".agents/skills/aide/docs/01-branches.md"
         convention = self.target / "docs/convention.md"
         convention.parent.mkdir(parents=True)
         convention.write_text("# Conventions\n", encoding="utf-8")
@@ -1624,7 +1624,7 @@ class AideInstallTests(unittest.TestCase):
 
     def test_migration_fails_before_success_for_broken_local_link(self):
         old_relative = ".agents/docs/01-branches.md"
-        new_relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new_relative = ".agents/skills/aide/docs/01-branches.md"
         legacy = self.target / old_relative
         legacy.parent.mkdir(parents=True)
         original = "[Missing](../../docs/missing.md)\n"
@@ -1649,7 +1649,7 @@ class AideInstallTests(unittest.TestCase):
 
     def test_migration_fails_before_success_for_link_outside_repository(self):
         old_relative = ".agents/docs/01-branches.md"
-        new_relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new_relative = ".agents/skills/aide/docs/01-branches.md"
         legacy = self.target / old_relative
         legacy.parent.mkdir(parents=True)
         original = "[Outside](../../../outside.md)\n"
@@ -1726,7 +1726,7 @@ class AideInstallTests(unittest.TestCase):
 
     def test_conflict_marks_legacy_cleanup_as_not_applied(self):
         old_relative = ".agents/docs/01-branches.md"
-        new_relative = ".agents/skills/aide-workflow/docs/01-branches.md"
+        new_relative = ".agents/skills/aide/docs/01-branches.md"
         old = self.target / old_relative
         new = self.target / new_relative
         old.parent.mkdir(parents=True)
@@ -1744,7 +1744,7 @@ class AideInstallTests(unittest.TestCase):
     def test_conflict_prevents_all_writes_and_shows_integration_proposals(self):
         (self.target / "AGENTS.md").write_text("custom agents\n", encoding="utf-8")
         (self.target / ".gitignore").write_text("custom ignore\n", encoding="utf-8")
-        conflict_path = " .agents/skills/aide-workflow/docs/00_index.md".strip()
+        conflict_path = " .agents/skills/aide/docs/00_index.md".strip()
         conflict = self.target / conflict_path
         conflict.parent.mkdir(parents=True)
         conflict.write_text("custom index\n", encoding="utf-8")
@@ -1757,7 +1757,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertEqual((self.target / ".gitignore").read_text(encoding="utf-8"), "custom ignore\n")
         self.assertEqual(
             {path.relative_to(self.target) for path in self.target.rglob("*.md")},
-            {Path("AGENTS.md"), Path(".agents/skills/aide-workflow/docs/00_index.md")},
+            {Path("AGENTS.md"), Path(".agents/skills/aide/docs/00_index.md")},
         )
 
     def test_manifest_includes_only_neutral_project_template(self):
@@ -1831,7 +1831,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
 
     def test_aide_init_documents_local_project_config_precedence(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_text(
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_text(
             encoding="utf-8"
         )
 
@@ -1840,7 +1840,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertIn("両方未設定の場合だけ", skill)
 
     def test_aide_init_fails_closed_and_protects_local_config(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_text(
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_text(
             encoding="utf-8"
         )
         contracts = (
@@ -1857,7 +1857,7 @@ class AideInstallTests(unittest.TestCase):
                 self.assertIn(contract, skill)
 
     def test_aide_init_limits_project_url_reporting_to_user_response(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_text(
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_text(
             encoding="utf-8"
         )
 
@@ -1894,25 +1894,25 @@ class AideInstallTests(unittest.TestCase):
         self.assertEqual(agents.read_text(encoding="utf-8"), "custom agents\n")
         self.assertTrue(gitignore.read_text(encoding="utf-8").startswith("custom ignore\n"))
         self.assertIn("/.agents/project.local.json", gitignore.read_text(encoding="utf-8"))
-        template = aide_install.REPO_ROOT / ".agents/skills/aide-init/AGENTS.md.template"
+        template = aide_install.REPO_ROOT / ".agents/skills/aide/AGENTS.md.template"
         self.assertEqual(
-            (self.target / ".agents/skills/aide-init/AGENTS.md.template").read_bytes(),
+            (self.target / ".agents/skills/aide/AGENTS.md.template").read_bytes(),
             template.read_bytes(),
         )
-        installed_guidance = (self.target / ".agents/skills/aide-init/AGENTS.md.template").read_text(
+        installed_guidance = (self.target / ".agents/skills/aide/AGENTS.md.template").read_text(
             encoding="utf-8"
         )
         self.assertIn("03-project.md#読み取り専用の設定解決", installed_guidance)
 
     def test_manifest_installs_template_but_never_root_agents_file(self):
         manifest = aide_install.load_manifest()
-        self.assertIn(".agents/skills/aide-init/AGENTS.md.template", manifest)
+        self.assertIn(".agents/skills/aide/AGENTS.md.template", manifest)
         self.assertNotIn("AGENTS.md", manifest)
         self.assertEqual(self.run_cli("--apply")[0], 0)
         self.assertFalse((self.target / "AGENTS.md").exists())
 
     def test_agents_template_is_a_tag_free_markdown_section(self):
-        template = (aide_install.REPO_ROOT / ".agents/skills/aide-init/AGENTS.md.template").read_text(
+        template = (aide_install.REPO_ROOT / ".agents/skills/aide/AGENTS.md.template").read_text(
             encoding="utf-8"
         )
         self.assertTrue(template.startswith("## AIDEの利用案内\n"))
@@ -1922,7 +1922,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertNotIn("# 開発ルール", template)
 
     def test_aide_init_describes_tag_free_hierarchy_aware_section_management(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_text(
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_text(
             encoding="utf-8"
         )
         self.assertIn("管理タグは `AGENTS.md` に出力しない", skill)
@@ -1933,7 +1933,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertIn("既存の案内外の記載が保たれている", skill)
 
     def test_aide_init_recognizes_only_exact_current_agents_document(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_bytes()
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_bytes()
         versions = (
             ("旧配布版（PR #66後、fa60a6a）", "legacy_agents_current.md"),
             ("旧配布版（8697941）", "legacy_agents_8697941.md"),
@@ -1984,7 +1984,7 @@ class AideInstallTests(unittest.TestCase):
                     self.assertNotIn(_normalize_one_terminal_newline(mutated), known_candidates)
 
     def test_aide_init_candidate_census_detects_every_migration_fence(self):
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_bytes()
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_bytes()
         versions = (
             ("旧配布版（PR #66後、fa60a6a）", "legacy_agents_current.md"),
             ("旧配布版（8697941）", "legacy_agents_8697941.md"),
@@ -2049,7 +2049,7 @@ class AideInstallTests(unittest.TestCase):
             sorted(path.name for path in fixtures.glob("legacy_agents_*.md")),
             ["legacy_agents_8697941.md", "legacy_agents_current.md"],
         )
-        skill = (aide_install.REPO_ROOT / ".agents/skills/aide-init/SKILL.md").read_text(
+        skill = (aide_install.REPO_ROOT / ".agents/skills/aide/references/init.md").read_text(
             encoding="utf-8"
         )
         self.assertIn("一致する候補がない、複数候補に曖昧、一部編集・追記済み", skill)
@@ -2061,7 +2061,7 @@ class AideInstallTests(unittest.TestCase):
         real_open = aide_install.os.open
         real_unlink = Path.unlink
         calls = 0
-        remaining = self.target.resolve() / ".agents/skills/aide-workflow/docs/00_index.md"
+        remaining = self.target.resolve() / ".agents/skills/aide/docs/00_index.md"
 
         def fail_on_second_open(*args, **kwargs):
             nonlocal calls
@@ -2082,11 +2082,11 @@ class AideInstallTests(unittest.TestCase):
 
         self.assertEqual(code, 2)
         self.assertTrue(remaining.is_file())
-        self.assertEqual(remaining.read_bytes(), aide_install.source_path(".agents/skills/aide-workflow/docs/00_index.md").read_bytes())
+        self.assertEqual(remaining.read_bytes(), aide_install.source_path(".agents/skills/aide/docs/00_index.md").read_bytes())
         self.assertIn("simulated initial write failure", output)
         self.assertIn("Rollback incomplete", output)
         self.assertIn("manual recovery required", output)
-        self.assertIn("remove file: .agents/skills/aide-workflow/docs/00_index.md", output)
+        self.assertIn("remove file: .agents/skills/aide/docs/00_index.md", output)
         self.assertIn(f"errno={errno.EACCES}", output)
         self.assertIn("Remaining paths:", output)
         self.assertNotIn("sensitive rollback detail", output)
@@ -2096,7 +2096,7 @@ class AideInstallTests(unittest.TestCase):
     def test_rollback_directory_failure_reports_empty_remaining_directory(self):
         real_open = aide_install.os.open
         real_rmdir = Path.rmdir
-        remaining = self.target.resolve() / ".agents/skills/aide-workflow/docs"
+        remaining = self.target.resolve() / ".agents/skills/aide/docs"
         calls = 0
 
         def fail_on_second_open(*args, **kwargs):
@@ -2120,8 +2120,8 @@ class AideInstallTests(unittest.TestCase):
         self.assertTrue(remaining.is_dir())
         self.assertEqual(list(remaining.iterdir()), [])
         self.assertIn("Rollback incomplete", output)
-        self.assertIn("remove directory: .agents/skills/aide-workflow/docs", output)
-        self.assertIn("Remaining paths:\n  - .agents\n  - .agents/skills\n  - .agents/skills/aide-workflow\n  - .agents/skills/aide-workflow/docs", output)
+        self.assertIn("remove directory: .agents/skills/aide/docs", output)
+        self.assertIn("Remaining paths:\n  - .agents\n  - .agents/skills\n  - .agents/skills/aide\n  - .agents/skills/aide/docs", output)
         self.assertIn("simulated initial write failure", output)
         self.assertNotIn("sensitive directory detail", output)
         self.assertNotIn("ロールバックしました", output)
@@ -2129,8 +2129,8 @@ class AideInstallTests(unittest.TestCase):
     def test_rollback_continues_removing_other_files_after_unlink_failure(self):
         real_open = aide_install.os.open
         real_unlink = Path.unlink
-        first = self.target.resolve() / ".agents/skills/aide-workflow/docs/00_index.md"
-        remaining = self.target.resolve() / ".agents/skills/aide-workflow/docs/01-branches.md"
+        first = self.target.resolve() / ".agents/skills/aide/docs/00_index.md"
+        remaining = self.target.resolve() / ".agents/skills/aide/docs/01-branches.md"
         calls = 0
 
         def fail_on_third_open(*args, **kwargs):
@@ -2154,10 +2154,10 @@ class AideInstallTests(unittest.TestCase):
         self.assertFalse(first.exists())
         self.assertTrue(remaining.is_file())
         self.assertIn("Rollback incomplete", output)
-        self.assertIn("remove file: .agents/skills/aide-workflow/docs/01-branches.md", output)
+        self.assertIn("remove file: .agents/skills/aide/docs/01-branches.md", output)
         remaining_report = output.split("Remaining paths:\n", 1)[1].split("Restore targets", 1)[0]
-        self.assertIn(".agents/skills/aide-workflow/docs/01-branches.md", remaining_report)
-        self.assertNotIn(".agents/skills/aide-workflow/docs/00_index.md", remaining_report)
+        self.assertIn(".agents/skills/aide/docs/01-branches.md", remaining_report)
+        self.assertNotIn(".agents/skills/aide/docs/00_index.md", remaining_report)
         self.assertIn("remove directory:", output)
         self.assertNotIn("sensitive rollback detail", output)
 
@@ -2169,7 +2169,7 @@ class AideInstallTests(unittest.TestCase):
                 root = Path(temp).resolve()
                 first = root / ".agents/docs/01-branches.md"
                 second = root / ".agents/docs/02-issues.md"
-                destination = root / ".agents/skills/aide-workflow/docs/01-branches.md"
+                destination = root / ".agents/skills/aide/docs/01-branches.md"
                 first.parent.mkdir(parents=True)
                 original = b"[Guide](../../guide.md)\n"
                 first.write_bytes(original)
@@ -2201,12 +2201,12 @@ class AideInstallTests(unittest.TestCase):
                 expected = original if failure_kind == "rename" else b"[Guide](../../../../guide.md)\n"
                 self.assertEqual(destination.read_bytes(), expected)
                 self.assertEqual(second.read_bytes(), b"# Second document\n")
-                self.assertFalse((root / ".agents/skills/aide-workflow/docs/00_index.md").exists())
+                self.assertFalse((root / ".agents/skills/aide/docs/00_index.md").exists())
                 self.assertIn("simulated migration failure", text)
                 self.assertIn("Rollback incomplete", text)
-                self.assertIn("restore document: .agents/docs/01-branches.md <- .agents/skills/aide-workflow/docs/01-branches.md", text)
+                self.assertIn("restore document: .agents/docs/01-branches.md <- .agents/skills/aide/docs/01-branches.md", text)
                 self.assertIn("Restore targets requiring confirmation:\n  - .agents/docs/01-branches.md", text)
-                self.assertIn("Remaining paths:\n  - .agents/skills\n  - .agents/skills/aide-workflow\n  - .agents/skills/aide-workflow/docs\n  - .agents/skills/aide-workflow/docs/01-branches.md", text)
+                self.assertIn("Remaining paths:\n  - .agents/skills\n  - .agents/skills/aide\n  - .agents/skills/aide/docs\n  - .agents/skills/aide/docs/01-branches.md", text)
                 self.assertNotIn("sensitive", text)
                 self.assertNotIn("ロールバックしました", text)
 
@@ -2243,7 +2243,7 @@ class AideInstallTests(unittest.TestCase):
         real_open = aide_install.os.open
         real_unlink = Path.unlink
         real_lstat = Path.lstat
-        remaining = self.target.resolve() / ".agents/skills/aide-workflow/docs/00_index.md"
+        remaining = self.target.resolve() / ".agents/skills/aide/docs/00_index.md"
         calls = 0
         rollback_started = False
 
@@ -2275,7 +2275,7 @@ class AideInstallTests(unittest.TestCase):
         self.assertTrue(remaining.is_file())
         self.assertIn("simulated initial write failure", output)
         self.assertIn("Rollback incomplete", output)
-        self.assertIn(".agents/skills/aide-workflow/docs/00_index.md (state unavailable)", output)
+        self.assertIn(".agents/skills/aide/docs/00_index.md (state unavailable)", output)
         self.assertNotIn("sensitive", output)
 
     def test_copy_failure_rolls_back_created_files_and_directories(self):
@@ -2338,7 +2338,7 @@ class AideInstallTests(unittest.TestCase):
         packaged_paths = {entry["path"] for entry in package["files"]}
         self.assertNotIn("AGENTS.md", packaged_paths)
         self.assertNotIn(".agents/project.json", packaged_paths)
-        self.assertIn(".agents/skills/aide-init/project.json.template", packaged_paths)
+        self.assertIn(".agents/skills/aide/project.json.template", packaged_paths)
         self.assertNotIn(".agents/project.local.json", packaged_paths)
         for relative in aide_install.load_manifest():
             source = aide_install.source_path(relative).relative_to(aide_install.REPO_ROOT)

@@ -28,7 +28,7 @@ SPECIAL_FILES = {
     ".gitignore": "既存内容を保持します。必要に応じて次を既存ルールへ統合してください:\n\n# ローカル環境設定（例示ファイルは追跡可能）\n.env\n.env.*\n!.env.example\n\n# cloneごとのGitHub Project設定\n/.agents/project.local.json\n",
 }
 LOCAL_PROJECT_CONFIG = ".agents/project.local.json"
-PROJECT_TEMPLATE = Path(".agents/skills/aide-init/project.json.template")
+PROJECT_TEMPLATE = Path(".agents/skills/aide/project.json.template")
 NEUTRAL_PROJECT_CONFIG = {
     "schema_version": 1,
     "repository": None,
@@ -38,8 +38,8 @@ NEUTRAL_PROJECT_CONFIG = {
 SOURCE_FALLBACKS = {
     ".gitignore": Path("scripts") / "templates" / "gitignore",
 }
-WORKFLOW_DOCS = ".agents/skills/aide-workflow/docs"
-AGENTS_TEMPLATE = ".agents/skills/aide-init/AGENTS.md.template"
+WORKFLOW_DOCS = ".agents/skills/aide/docs"
+AGENTS_TEMPLATE = ".agents/skills/aide/AGENTS.md.template"
 LEGACY_DOCS = {
     f"{directory}/{name}.md": f"{WORKFLOW_DOCS}/{name}.md"
     for directory in (".agents/docs", ".agents/docs/aide")
@@ -58,6 +58,29 @@ LEGACY_DOCS = {
 LEGACY_FILES = {
     **LEGACY_DOCS,
     ".agents/templates/aide/AGENTS.md.template": AGENTS_TEMPLATE,
+}
+# 移行する文書内のリンクだけを新配置へ向け直す対応。入口aide1本への統一（#117）で
+# 旧スキル名の配布は終了したが、旧スキル自体の移行・削除は行わない。
+LEGACY_LINK_TARGETS = {
+    **LEGACY_FILES,
+    **{
+        f".agents/skills/aide-workflow/docs/{name}.md": f"{WORKFLOW_DOCS}/{name}.md"
+        for name in (
+            "00_index",
+            "01-branches",
+            "02-issues",
+            "03-project",
+            "04-workflow",
+            "05-quality",
+            "06-security",
+            "07-review",
+            "08-commit-messages",
+        )
+    },
+    ".agents/skills/aide-workflow/SKILL.md": ".agents/skills/aide/SKILL.md",
+    ".agents/skills/aide-init/SKILL.md": ".agents/skills/aide/references/init.md",
+    ".agents/skills/aide-init/AGENTS.md.template": AGENTS_TEMPLATE,
+    ".agents/skills/aide-init/project.json.template": ".agents/skills/aide/project.json.template",
 }
 # 71e41cc・8697941由来の旧配置配布内容のSHA-256（CRLFは正規化）。
 LEGACY_FILE_SHA256 = {
@@ -101,18 +124,17 @@ LEGACY_FILE_SHA256 = {
 }
 # 71e41cc由来の旧docsをリンク保持移行した内容のSHA-256（CRLFは正規化）。
 LEGACY_DOC_MIGRATION_SHA256 = {
-    ".agents/skills/aide-workflow/docs/01-branches.md": ("94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",),
-    ".agents/skills/aide-workflow/docs/02-issues.md": ("d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",),
-    ".agents/skills/aide-workflow/docs/03-project.md": ("1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",),
-    ".agents/skills/aide-workflow/docs/05-quality.md": ("241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",),
-    ".agents/skills/aide-workflow/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
+    ".agents/skills/aide/docs/01-branches.md": ("94b3ef4ffaff95f4f487ec139befa12fa232183a25838653e3e9968b35077c06",),
+    ".agents/skills/aide/docs/02-issues.md": ("d4455911a4ebf4b919bbeaff32f6aa74cef94e63fd5425bcbf07307f66bd0a69",),
+    ".agents/skills/aide/docs/03-project.md": ("1fbaabcd226e505c378645060677063fed429549b864b30e4ba9d488abcd427d",),
+    ".agents/skills/aide/docs/05-quality.md": ("241c195bd97cd5f4368a4504b597f0051ffeec470317dca3a0fb820f2e4be62a",),
+    ".agents/skills/aide/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
 }
 
-# 8697941由来の旧配布スキルだけを更新する。
-LEGACY_SKILL_SHA256 = {
-    ".agents/skills/aide-init/SKILL.md": ("b6e8d88ef13ecce9dc6af46c3388e2246ce1e235a8d8bc127c2ea2507a3286a6",),
-    ".agents/skills/aide-workflow/SKILL.md": ("94ce8e53a2df5296bd275e6c6c7b6ae8f1621d2d75e339b26d713a0b262926a7",),
-}
+# 未編集の旧配布スキルだけを同パスで更新する。入口aide1本への統一（#117）で
+# 旧スキル名の配布は終了し、現行世代のハッシュは未登録のため空である。
+# 次世代で同パス更新を行う際に、現行版のハッシュをここへ登録する。
+LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {}
 
 
 class InstallError(Exception):
@@ -1169,7 +1191,7 @@ def _preserve_migrated_links(
 def _migration_content(root: Path, old: str, new: str, original: bytes, planned_files: list[str]) -> bytes:
     if _matches_known_version(LEGACY_FILE_SHA256, old, original):
         return source_path(new).read_bytes()
-    return _preserve_migrated_links(root, old, new, original, LEGACY_FILES, planned_files, [])
+    return _preserve_migrated_links(root, old, new, original, LEGACY_LINK_TARGETS, planned_files, [])
 
 
 def classify(

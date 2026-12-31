@@ -17,11 +17,11 @@ from scripts.check_markdown_links import validate_repository, validate_text
 
 
 ROOT = aide_install.REPO_ROOT
-INIT = Path(".agents/skills/aide-init")
-WORKFLOW = Path(".agents/skills/aide-workflow")
-DOCS = WORKFLOW / "docs"
-TEMPLATE = INIT / "AGENTS.md.template"
-PROJECT_TEMPLATE = INIT / "project.json.template"
+AIDE = Path(".agents/skills/aide")
+DOCS = AIDE / "docs"
+INIT_MD = AIDE / "references/init.md"
+TEMPLATE = AIDE / "AGENTS.md.template"
+PROJECT_TEMPLATE = AIDE / "project.json.template"
 BASE_FIXTURES = Path(__file__).parent / "fixtures/legacy_bundle_8697941"
 EARLIEST_FIXTURES = Path(__file__).parent / "fixtures/legacy_docs_71e41cc"
 
@@ -36,12 +36,11 @@ class SkillBundleTests(unittest.TestCase):
                 "07-review.md", "08-commit-messages.md",
             ],
         )
-        for relative in (INIT / "SKILL.md", WORKFLOW / "SKILL.md", TEMPLATE, PROJECT_TEMPLATE):
+        for relative in (AIDE / "SKILL.md", INIT_MD, TEMPLATE, PROJECT_TEMPLATE):
             self.assertTrue((ROOT / relative).is_file(), relative)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for relative in (INIT, WORKFLOW):
-                shutil.copytree(ROOT / relative, root / relative)
+            shutil.copytree(ROOT / AIDE, root / AIDE)
             # The template is rendered from the repository root.
             template = (root / TEMPLATE).read_text(encoding="utf-8")
             generated = root / "AGENTS.md"
@@ -54,11 +53,11 @@ class SkillBundleTests(unittest.TestCase):
             for path in [*root.glob(".agents/skills/**/*.md"), generated, root / TEMPLATE]:
                 text = path.read_text(encoding="utf-8")
                 # The historical exact-match AGENTS.md quotations are migration fixtures.
-                if path == root / INIT / "SKILL.md":
+                if path == root / INIT_MD:
                     start = text.index("ルート `AGENTS.md` 全体として配布")
                     end = text.index("案内削除を依頼された場合", start)
                     text = text[:start] + text[end:]
-                for old in (".agents/docs/", "docs/aide/", ".agents/templates/", "scripts/templates/project.json"):
+                for old in (".agents/docs/", "docs/aide/", ".agents/templates/", "scripts/templates/project.json", "aide-init", "aide-workflow"):
                     self.assertNotIn(old, text, path)
 
     def test_neutral_template_and_package_manifest(self):
@@ -69,12 +68,13 @@ class SkillBundleTests(unittest.TestCase):
         manifest = set(aide_install.load_manifest())
         self.assertEqual(manifest, {
             *(path.relative_to(ROOT).as_posix() for path in (ROOT / DOCS).glob("*.md")),
-            (INIT / "SKILL.md").as_posix(), (WORKFLOW / "SKILL.md").as_posix(),
+            (AIDE / "SKILL.md").as_posix(), INIT_MD.as_posix(),
             TEMPLATE.as_posix(), PROJECT_TEMPLATE.as_posix(), ".agents/project.json", ".gitignore",
         })
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["files"]
-        self.assertIn(INIT.as_posix() + "/", package)
-        self.assertIn(WORKFLOW.as_posix() + "/", package)
+        self.assertIn(AIDE.as_posix() + "/", package)
+        self.assertNotIn(".agents/skills/aide-init/", package)
+        self.assertNotIn(".agents/skills/aide-workflow/", package)
         self.assertNotIn(".agents/project.local.json", package)
         self.assertNotIn(".agents/project.json", package)
         self.assertNotIn(".agents/docs/", package)
@@ -82,11 +82,11 @@ class SkillBundleTests(unittest.TestCase):
         self.assertNotIn("scripts/templates/project.json", package)
 
     def test_init_documents_placement_exclusive_creation_and_ignore_approval(self):
-        skill = (ROOT / INIT / "SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / INIT_MD).read_text(encoding="utf-8")
         for section, contracts in {
             "## 実行前の配置確認": (
-                "実体", ".agents/skills/aide-init/SKILL.md", "運用文書9件",
-                "通常ファイル", "symlink", "初期化を停止", "両スキル",
+                "実体", ".agents/skills/aide/references/init.md", "運用文書9件",
+                "通常ファイル", "symlink", "初期化を停止", "aideスキル",
             ),
             "## AGENTS.md案内の初期化": (
                 "AGENTS.md.template", "排他的な作成", "明示承認", "上書きせず", "統合案",
@@ -135,6 +135,24 @@ class LegacyBundleTests(unittest.TestCase):
             for path in self.root.rglob("*") if path.is_file()
         }
 
+    def register_skill_updates(self):
+        # 同パス更新機構は現行世代ハッシュ未登録（#117）のため、テスト内でのみ
+        # 旧配布内容のハッシュを登録して機構を検証する。
+        contents = {
+            ".agents/skills/aide/SKILL.md":
+                (BASE_FIXTURES / ".agents/skills/aide-workflow/SKILL.md").read_bytes(),
+            ".agents/skills/aide/references/init.md":
+                (BASE_FIXTURES / ".agents/skills/aide-init/SKILL.md").read_bytes(),
+        }
+        hashes = {
+            relative: (hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest(),)
+            for relative, content in contents.items()
+        }
+        patcher = mock.patch.object(aide_install, "LEGACY_SKILL_SHA256", hashes)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return contents
+
     def staged_legacy_content(self, name):
         content = (EARLIEST_FIXTURES / name).read_bytes().replace(b"\r\n", b"\n")
         if name == "00_index.md":
@@ -162,8 +180,8 @@ class LegacyBundleTests(unittest.TestCase):
             {relative: set(hashes) for relative, hashes in aide_install.LEGACY_FILE_SHA256.items()},
             expected,
         )
-        for relative, hashes in aide_install.LEGACY_SKILL_SHA256.items():
-            self.assertEqual((hashlib.sha256((BASE_FIXTURES / relative).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),), hashes)
+        # 入口aide1本への統一で旧スキル名の配布は終了し、現行世代ハッシュは未登録。
+        self.assertEqual(aide_install.LEGACY_SKILL_SHA256, {})
 
     def test_staged_legacy_migration_updates_unedited_documents(self):
         for fixture in EARLIEST_FIXTURES.glob("*.md"):
@@ -237,8 +255,9 @@ class LegacyBundleTests(unittest.TestCase):
         template = (BASE_FIXTURES / old_template).read_bytes() + b"\nCustom note\n"
         self.write(old_template, template)
         # Both old-version skills are upgraded, even if line endings differ.
-        for relative in aide_install.LEGACY_SKILL_SHA256:
-            self.write(relative, (BASE_FIXTURES / relative).read_bytes().replace(b"\n", b"\r\n"), 0o640)
+        skill_contents = self.register_skill_updates()
+        for relative, content in skill_contents.items():
+            self.write(relative, content.replace(b"\n", b"\r\n"), 0o640)
         before = self.snapshot()
         code, output = self.run_cli("--dry-run")
         self.assertEqual(code, 0, output)
@@ -256,9 +275,11 @@ class LegacyBundleTests(unittest.TestCase):
         self.assertTrue((self.root / TEMPLATE).read_bytes().endswith(b"Custom note\n"))
         self.assertEqual(
             (self.root / TEMPLATE).read_bytes(),
-            template.replace(b".agents/docs/aide/", b".agents/skills/aide-workflow/docs/"),
+            template.replace(b".agents/docs/aide/", b".agents/skills/aide/docs/")
+            .replace(b".agents/skills/aide-workflow/SKILL.md", b".agents/skills/aide/SKILL.md")
+            .replace(b".agents/skills/aide-init/SKILL.md", b".agents/skills/aide/references/init.md"),
         )
-        for relative in aide_install.LEGACY_SKILL_SHA256:
+        for relative in skill_contents:
             self.assertEqual((self.root / relative).read_bytes(), (ROOT / relative).read_bytes())
             self.assertEqual(stat.S_IMODE((self.root / relative).stat().st_mode), before[Path(relative)][1])
 
@@ -284,8 +305,8 @@ class LegacyBundleTests(unittest.TestCase):
         self.write(known_duplicate, (BASE_FIXTURES / known_duplicate).read_bytes())
         new = aide_install.LEGACY_FILES[known_duplicate]
         self.write(new, (ROOT / new).read_bytes())
-        skill = (INIT / "SKILL.md").as_posix()
-        self.write(skill, (BASE_FIXTURES / skill).read_bytes() + b"\nUser edit\n")
+        skill = (AIDE / "SKILL.md").as_posix()
+        self.write(skill, (ROOT / skill).read_bytes() + b"\nUser edit\n")
         before = self.snapshot()
         for flag in ("--dry-run", "--apply"):
             code, output = self.run_cli(flag)
@@ -318,15 +339,16 @@ class LegacyBundleTests(unittest.TestCase):
             self.write(relative, (BASE_FIXTURES / relative).read_bytes(), 0o640)
             new = aide_install.LEGACY_FILES[relative]
             self.write(new, (ROOT / new).read_bytes())
-        for relative in aide_install.LEGACY_SKILL_SHA256:
-            self.write(relative, (BASE_FIXTURES / relative).read_bytes(), 0o600)
+        skill_contents = self.register_skill_updates()
+        for relative, content in skill_contents.items():
+            self.write(relative, content, 0o600)
         before = self.snapshot()
         real_unlink = Path.unlink
 
         def fail_unlink(path, *args, **kwargs):
             if path == self.root / failure:
                 self.assertFalse((self.root / deleted).exists())
-                for skill in aide_install.LEGACY_SKILL_SHA256:
+                for skill in skill_contents:
                     self.assertEqual((self.root / skill).read_bytes(), (ROOT / skill).read_bytes())
                 raise PermissionError("simulated old-file removal failure")
             return real_unlink(path, *args, **kwargs)
@@ -339,9 +361,10 @@ class LegacyBundleTests(unittest.TestCase):
 
     @unittest.skipIf(os.name == "nt", "POSIX mode contract")
     def test_skill_update_failure_restores_first_skill(self):
-        skills = list(aide_install.LEGACY_SKILL_SHA256)
-        for relative in skills:
-            self.write(relative, (BASE_FIXTURES / relative).read_bytes(), 0o640)
+        skill_contents = self.register_skill_updates()
+        skills = list(skill_contents)
+        for relative, content in skill_contents.items():
+            self.write(relative, content, 0o640)
         before = self.snapshot()
         real_replace = aide_install.replace_skill
 

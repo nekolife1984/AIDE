@@ -10,8 +10,7 @@
     "scripts/aide_install.py",
     "scripts/aide_install_manifest.json",
     "scripts/templates/gitignore",
-    ".agents/skills/aide-init/",
-    ".agents/skills/aide-workflow/",
+    ".agents/skills/aide/",
     "README.md"
   ],
   "engines": {

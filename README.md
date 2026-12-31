@@ -1,43 +1,37 @@
 # AIDE
 
 AIコーディングエージェントと開発するリポジトリ向けのGitHubテンプレートです。
-`AGENTS.md`から開発ルールを案内し、Issue・Project運用、品質、セキュリティの資料と、開発フロー・GitHub Project初期化スキルを提供します。
+`AGENTS.md`から開発ルールを案内し、Issue・Project運用、品質、セキュリティの資料と、開発フロー・GitHub Project初期化の入口スキルを提供します。
 ルールの正本は文書、工程の実行順序と参照先はスキルで管理します。
 
 ## 既存リポジトリへ導入する
 
 Git、GitHub CLI（`gh`）、対象リポジトリ・Projectを操作できるGitHubアカウントを用意します。
-導入先リポジトリのルートで両方のスキルを追加します。
+導入先リポジトリのルートでスキルを追加します。
 インストール先を聞かれたらプロジェクトを選びます。
 
 ```sh
-npx skills add nekolife1984/AIDE --skill 'aide-*'
-```
-
-ワイルドカード非対応の旧バージョンの skills CLI では、スキル名を明示します。
-
-```sh
-npx skills add nekolife1984/AIDE --skill aide-init --skill aide-workflow
+npx skills add nekolife1984/AIDE --skill aide
 ```
 
 エージェントの選択では、プロジェクトの `.agents/skills/` に配置する Codex や Cursor を少なくとも一つ選びます。
 Claude Codeを使う場合は併せて選びます。
 Claude Codeだけを選ぶと、`.claude/skills/` にのみコピーされることがあります。
 
-追加後、リポジトリのルートで両方の `SKILL.md` があることを確認します。
+追加後、リポジトリのルートで `SKILL.md` があることを確認します。
 確認コマンドが失敗した場合はエージェントとインストール先を選び直してください。
 
 ```sh
-test -f .agents/skills/aide-init/SKILL.md && test -f .agents/skills/aide-workflow/SKILL.md
+test -f .agents/skills/aide/SKILL.md
 ```
 
 [GitHub認証](#github認証とprojectの初期化)を確認し、AIエージェントに次のように依頼します。
 
 ```text
-このリポジトリの .agents/skills/aide-init/SKILL.md を読み、aide-init を実行してください。
+このリポジトリの .agents/skills/aide/SKILL.md を読み、aide の初期化手順を実行してください。
 ```
 
-[aide-init](.agents/skills/aide-init/SKILL.md)は同梱の9文書と両テンプレートの配置を確認し、承認後に未作成の `AGENTS.md` と中立な `.agents/project.json` を生成します。
+[aideスキル](.agents/skills/aide/SKILL.md)は同梱の9文書と初期化手順・両テンプレートの配置を確認し、承認後に未作成の `AGENTS.md` と中立な `.agents/project.json` を生成します。
 既存の案内に不足があれば統合案を提示して確認を待ちます。
 共有 `.gitignore` でローカルProject設定が実際に無視されるか確認し、不足時は追加案への明示承認を求めます。
 Projectの保存方式とGitHubへの変更計画も承認後に反映します。
@@ -73,12 +67,12 @@ gh auth refresh --hostname github.com --scopes project
 
 AIエージェントにGitHub Projectの初期化を依頼し、提示された変更計画を確認してから承認します。
 候補や状態が曖昧な場合は変更せず停止します。
-手順と安全境界は[aide-init](.agents/skills/aide-init/SKILL.md)を参照してください。
+手順と安全境界は[初期化手順](.agents/skills/aide/references/init.md)を参照してください。
 
 ## 代替手段として aide-install を使う
 
 コピー対象は[導入マニフェスト](scripts/aide_install_manifest.json)に限定します。
-Project設定は同梱の[中立テンプレート](.agents/skills/aide-init/project.json.template)から供給し、配布元cloneの `.agents/project.json` と `.agents/project.local.json` はコピー・npm梱包しません。
+Project設定は同梱の[中立テンプレート](.agents/skills/aide/project.json.template)から供給し、配布元cloneの `.agents/project.json` と `.agents/project.local.json` はコピー・npm梱包しません。
 導入先に共有設定がある場合は競合として保持し、値を差分出力せず停止します。
 `AGENTS.md` 本体の代わりに案内テンプレートを配布します。
 
@@ -116,8 +110,8 @@ python3 /path/to/AIDE/scripts/aide_install.py /path/to/existing-repository --app
 通常のコピー対象に競合が1件でもあれば、全件を表示して書き込みを停止します。
 競合ファイルを手動で退避または統合してから再実行してください。
 旧配置の競合は必要な記載を新配置に統合してから旧ファイルを退避します。
-導入・移行後は上記の手順で aide-init を実行し、旧配置を参照する `AGENTS.md` のリンク更新案を確認してください。
-`AGENTS.md`は配布されたテンプレートを使い、`aide-init`が変更案を提示して確認・承認を得てから作成または既存内容へ統合します。
+導入・移行後は上記の手順で aide の初期化手順を実行し、旧配置を参照する `AGENTS.md` のリンク更新案を確認してください。
+`AGENTS.md`は配布されたテンプレートを使い、初期化手順が変更案を提示して確認・承認を得てから作成または既存内容へ統合します。
 インストール時に `AGENTS.md` は作成・変更しません。
 
 既存の `.gitignore` は、Gitで `.agents/project.local.json` が無視されるか確認します（Gitが必要です）。
@@ -142,11 +136,11 @@ git clone https://<HOST>/<OWNER>/<REPOSITORY>.git
 cd <REPOSITORY>
 ```
 
-clone後は上記の認証を確認し、AIエージェントに aide-init の実行を依頼します。
+clone後は上記の認証を確認し、AIエージェントに aide の初期化手順の実行を依頼します。
 
 ## Project設定をチームで共有する
 
-`aide-init`は主作業ツリーで実行し、**共有する／共有しない**を選択します。
+初期化手順は主作業ツリーで実行し、**共有する／共有しない**を選択します。
 未回答・未承認のまま保存先を決めません。
 
 - **共有する**：Git管理対象の`.agents/project.json`へ保存。
@@ -161,16 +155,16 @@ clone後は上記の認証を確認し、AIエージェントに aide-init の�
 設定共有はProjectへのアクセス権を付与しません。
 非共有へ戻しても過去の履歴は消えません。
 共有・ローカルの両設定に実値がある場合は優先順位で選ばず停止します。
-切替は主側の`aide-init`で変更・削除内容を確認してから行い、stage・commit・pushは別途承認が必要です。
+切替は主側の初期化手順で変更・削除内容を確認してから行い、stage・commit・pushは別途承認が必要です。
 
 AIDE自身のテンプレート源泉は中立値を維持します。
 共有設定を持つ別Repositoryをfork／テンプレートとして再利用した場合は、origin不一致で停止し、承認なしに設定を中立化しません。
-詳しくは[Project設定の管理](.agents/skills/aide-workflow/docs/03-project.md#project設定の管理)を参照してください。
+詳しくは[Project設定の管理](.agents/skills/aide/docs/03-project.md#project設定の管理)を参照してください。
 
 ## 詳細
 
-- [開発ルール目次](.agents/skills/aide-workflow/docs/00_index.md)
-- [開発フローの実行順序と参照先](.agents/skills/aide-workflow/SKILL.md)
-- [GitHub Project初期化の手順と安全境界](.agents/skills/aide-init/SKILL.md)
+- [開発ルール目次](.agents/skills/aide/docs/00_index.md)
+- [開発フローの実行順序と参照先](.agents/skills/aide/SKILL.md)
+- [GitHub Project初期化の手順と安全境界](.agents/skills/aide/references/init.md)
 - [既存リポジトリ向け導入スクリプト](scripts/aide_install.py)
 - [導入対象マニフェスト](scripts/aide_install_manifest.json)
