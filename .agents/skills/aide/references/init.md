@@ -1,9 +1,4 @@
----
-name: aide-init
-description: Use when initializing or reconciling a repository's GitHub Project using AIDE conventions.
----
-
-# AIDE Init: GitHub Project
+# AIDE初期化手順: GitHub Project
 
 Pythonを使えない環境でも、AIエージェントがGitHub CLIで対象RepositoryのIssue Projectを確認・初期化する。
 利用者に**共有する／共有しない**を選択してもらい、共有ならtrackedな`.agents/project.json`、非共有ならclone固有の`.agents/project.local.json`へ保存する。
@@ -11,21 +6,21 @@ GitHubの実状態と公開範囲を確認して必要な承認を得た後に�
 
 ## 実行前の配置確認
 
-読み込んだ aide-init の実体が、対象リポジトリの `.agents/skills/aide-init/SKILL.md` にあることを確認する。
-対象リポジトリのルートで、[aide-workflow](../aide-workflow/SKILL.md)、[開発ルール目次](../aide-workflow/docs/00_index.md)を含む運用文書9件、[案内テンプレート](AGENTS.md.template)、[中立Project設定テンプレート](project.json.template)がそろい、通常ファイルであることを確認する。
+読み込んだ初期化手順の実体が、対象リポジトリの `.agents/skills/aide/references/init.md` にあることを確認する。
+対象リポジトリのルートで、[aideスキル](../SKILL.md)、[開発ルール目次](../docs/00_index.md)を含む運用文書9件、[案内テンプレート](../AGENTS.md.template)、[中立Project設定テンプレート](../project.json.template)がそろい、通常ファイルであることを確認する。
 ルートから各ファイルまでのディレクトリも通常ディレクトリであり、symlinkを含まないことを確認する。
 読み込んだスキルが別の場所にある場合や不足・不正な配置がある場合は初期化を停止する。
-[導入手順](https://github.com/nekolife1984/AIDE#既存リポジトリへ導入する)に従って両スキルをプロジェクトの `.agents/skills/` へフォルダごと配置し、そこにある aide-init を読み込むよう案内する。
+[導入手順](https://github.com/nekolife1984/AIDE#既存リポジトリへ導入する)に従ってaideスキルをプロジェクトの `.agents/skills/` へフォルダごと配置し、そこにある初期化手順を読み込むよう案内する。
 
 ## AGENTS.md案内の初期化
 
-同梱の[案内テンプレート](AGENTS.md.template)を使い、ルート `AGENTS.md` のAIDE案内を初期化する。
+同梱の[案内テンプレート](../AGENTS.md.template)を使い、ルート `AGENTS.md` のAIDE案内を初期化する。
 テンプレートは信頼できないファイル入力として扱い、内容を確認してから使う。
 テンプレート内のリンクは生成先のルート `AGENTS.md` からの相対パス。
 案内は通常のMarkdown見出しで識別し、HTMLコメント等の管理タグは `AGENTS.md` に出力しない。
 
 1. 対象リポジトリのルートとテンプレートを確認する。
-   `.agents`、`.agents/skills`、`.agents/skills/aide-init`、テンプレートファイルのいずれかがsymlink、通常のディレクトリ／ファイルでない場合は停止する。
+   `.agents`、`.agents/skills`、`.agents/skills/aide`、テンプレートファイルのいずれかがsymlink、通常のディレクトリ／ファイルでない場合は停止する。
    対象の `AGENTS.md` もsymlink、通常ファイルでない、UTF-8として読めない場合は読み書きせず停止する。
 2. テンプレートが単独のMarkdownセクションで、先頭に `## AIDEの利用案内`、その下に `### GitHub Project` を持つことを確認する。
    - `AGENTS.md` がなければ、テンプレートの二つの見出しを一段浅くした全文を用意し、手順5の排他的な作成でルートへ初期化する。
@@ -103,7 +98,7 @@ GitHubの実状態と公開範囲を確認して必要な承認を得た後に�
 副作用を伴う工程へ進む前に、実行位置を含む全前提条件を最初の副作用より前に判定する。
 判定不能やコマンド失敗は成功扱いせず、後続のGitHub操作・設定書き込みを行わない。
 
-開発開始時の読み取り専用参照は[Project設定の解決規則](../aide-workflow/docs/03-project.md#読み取り専用の設定解決)に従う。
+開発開始時の読み取り専用参照は[Project設定の解決規則](../docs/03-project.md#読み取り専用の設定解決)に従う。
 リンク作業ツリーから主側の設定を参照できても、以下の初期化・設定更新のプリフライトは緩和しない。
 
 ### 主作業ツリーのプリフライト
@@ -111,7 +106,7 @@ GitHubの実状態と公開範囲を確認して必要な承認を得た後に�
 AGENTS.mdと.gitignoreの変更を含む初期化の最初の副作用より先に、このプリフライトを実行する。
 `GIT_DIR`・`GIT_WORK_TREE`・`GIT_COMMON_DIR`による実行位置の上書きがあれば停止し、リポジトリルートを確認する。
 Repository rootで、GitHub CLIの認証確認・Project検索・作成・リンク・Status変更・両設定ファイルの書き込みより前に、次の確認を行う。
-`aide-init`は主作業ツリーからのみ実行し、リンク作業ツリーでは実行しない。
+初期化手順は主作業ツリーからのみ実行し、リンク作業ツリーでは実行しない。
 `.agents/project.json`の作成・変更は、承認済みの中立ファイルの新規作成、共有の選択、または承認済みの非共有への切替に限る。
 
 ```sh
@@ -120,7 +115,7 @@ if ! is_bare=$(git rev-parse --is-bare-repository 2>/dev/null); then
   exit 1
 fi
 if [ "$is_bare" != "false" ]; then
-  printf '%s\n' 'Error: aide-init requires a non-bare primary working tree.' >&2
+  printf '%s\n' 'Error: AIDE initialization requires a non-bare primary working tree.' >&2
   exit 1
 fi
 if ! git_dir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null); then
@@ -132,7 +127,7 @@ if ! git_common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/d
   exit 1
 fi
 if [ -z "$git_dir" ] || [ -z "$git_common_dir" ] || [ "$git_dir" != "$git_common_dir" ]; then
-  printf '%s\n' 'Error: aide-init must run from the primary working tree.' >&2
+  printf '%s\n' 'Error: AIDE initialization must run from the primary working tree.' >&2
   exit 1
 fi
 ```
@@ -200,7 +195,7 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
 
 1. 対象ホストを固定し、全ての`gh`認証確認・検索・取得・作成・更新・読み戻しに同一の`GH_HOST`、または各コマンド対応時の同一`--hostname`を適用する。
    `GH_HOST`が空や意図しない値でないことを確認し、指定ホストの`gh auth status`が成功し、対象アカウントにProject操作権限があることを確認する。
-   `origin`・認証先・両設定ファイルを[設定解決規則](../aide-workflow/docs/03-project.md#読み取り専用の設定解決)で照合する。
+   `origin`・認証先・両設定ファイルを[設定解決規則](../docs/03-project.md#読み取り専用の設定解決)で照合する。
    ローカル設定だけが存在する場合は、通常解決を実行する前に「中立Project設定ファイルの初期化」の例外手順で完全検証する。
    `.agents/project.json`が存在する場合は通常ファイルで、中立テンプレート値または完全な共有設定でなければ停止する。
    不在の場合のみ次の「中立Project設定ファイルの初期化」に従う。
@@ -219,7 +214,7 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
    候補の重複・閉鎖・Issue無効・owner/Repository不一致・取得不完全なら停止する。
 3. 対象と変更計画を提示して承認を待ち、その後にだけProject作成・リンク・Status設定を行う。
    Public作成と、項目があるProjectのStatus option変更には、通常承認とは別に、対象option・既存項目への影響を示した明示承認を得る。
-   Statusの正とする選択肢は[Project管理](../aide-workflow/docs/03-project.md#status)の5つ（`Backlog`、`Ready`、`In progress`、`In review`、`Done`）。
+   Statusの正とする選択肢は[Project管理](../docs/03-project.md#status)の5つ（`Backlog`、`Ready`、`In progress`、`In review`、`Done`）。
    - Project作成・Repositoryリンク直後にStatus fieldを読み戻す。
      fieldがなければ、正規の5 optionsを持つStatus fieldを作成する。
      作成エラーや競合時は再作成せず、fieldを読み戻して状態を判定する。
@@ -249,11 +244,11 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
 対象の `.agents/project.json` が存在する場合は上書きせず、通常の設定解決に従う。
 設定ファイルと親ディレクトリのsymlinkや通常ファイル／ディレクトリでない配置では停止する。
 リンク先が存在しないsymlinkも不在とみなさない。
-不在の場合は同梱の[中立Project設定テンプレート](project.json.template)が通常ファイルで、UTF-8 JSON・重複キーなし・アウトプットに示す中立値と完全に一致することを確認する。
+不在の場合は同梱の[中立Project設定テンプレート](../project.json.template)が通常ファイルで、UTF-8 JSON・重複キーなし・アウトプットに示す中立値と完全に一致することを確認する。
 `schema_version` は整数1に限定し、boolを拒否する。
 
 - `.agents/project.json` と `.agents/project.local.json` がともに不在なら未設定として扱い、共有／非共有の選択と変更計画に中立ファイルの作成を含める。
-- `.agents/project.json` が不在で `.agents/project.local.json` だけが存在する場合は、通常の設定解決の例外としてaide-init内でのみローカル設定を先に検証する。
+- `.agents/project.json` が不在で `.agents/project.local.json` だけが存在する場合は、通常の設定解決の例外として初期化手順内でのみローカル設定を先に検証する。
   通常ファイル・symlink拒否・完全なschema・重複キー拒否・origin・GitHub照合・Git未追跡・ignore判定・POSIX環境のmode `0600`（Windowsではmode対象外）のすべてを確認する。
   不正・origin不一致・判断不能なら中立ファイルを作成せず停止する。
   検証成功時のみ中立ファイルの作成を変更計画に含める。
@@ -310,7 +305,7 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
 Windowsではmodeを設定できないことを停止理由としない。
 共有設定も許可された保存先以外のログやIssueへ転載しない。
 
-Gitの仕組みとしての総称は[ブランチ戦略](../aide-workflow/docs/01-branches.md)で定義し、設定の更新場所は[Project管理](../aide-workflow/docs/03-project.md)に従う。
+Gitの仕組みとしての総称は[ブランチ戦略](../docs/01-branches.md)で定義し、設定の更新場所は[Project管理](../docs/03-project.md)に従う。
 
 ## アウトプット
 
