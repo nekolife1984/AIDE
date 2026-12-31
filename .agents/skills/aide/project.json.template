@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "host": null,
   "repository": null,
   "project_defaults": {
     "title": null,

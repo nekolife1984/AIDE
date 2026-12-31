@@ -1882,6 +1882,18 @@ class AideInstallTests(unittest.TestCase):
         self.assertEqual(config_path.read_text(encoding="utf-8"), original)
         self.assertEqual(list(config_path.parent.iterdir()), [config_path])
 
+    def test_legacy_neutral_project_config_is_updated_not_conflicting(self):
+        self.assertEqual(self.run_cli("--apply")[0], 0)
+        legacy = json.dumps(aide_install.LEGACY_NEUTRAL_PROJECT_CONFIG, indent=2) + "\n"
+        for relative in (".agents/project.json", ".agents/skills/aide/project.json.template"):
+            (self.target / relative).write_text(legacy, encoding="utf-8")
+        code, output = self.run_cli("--apply")
+        self.assertEqual(code, 0, output)
+        self.assertIn("[更新（旧中立Project設定）] .agents/project.json", output)
+        for relative in (".agents/project.json", ".agents/skills/aide/project.json.template"):
+            value = json.loads((self.target / relative).read_text(encoding="utf-8"))
+            self.assertEqual(value, aide_install.NEUTRAL_PROJECT_CONFIG)
+
     def test_tracked_project_config_is_neutral_template(self):
         import json
 

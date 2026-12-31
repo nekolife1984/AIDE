@@ -29,12 +29,16 @@ DISCOVERY_COMMANDS = (
 )
 TEMPLATE = {
     'schema_version': 1,
+    'host': None,
     'repository': None,
     'project_defaults': {'title': None, 'visibility': 'PRIVATE'},
     'project': None,
 }
+# host欄追加（#122）前の中立値と実値。既存設定の互換読み込みを検証する。
+LEGACY_TEMPLATE = {key: value for key, value in TEMPLATE.items() if key != 'host'}
 LIVE = {
     **TEMPLATE,
+    'host': 'github.com',
     'repository': 'fixture-owner/fixture-repository',
     'project': {
         'owner': 'fixture-owner',
@@ -153,10 +157,13 @@ def resolve_documented_config(cwd, env, platform=None):
             if os.path.lexists(shared) else None
         )
     for value in configurations.values():
-        if value == TEMPLATE and type(value['schema_version']) is not int:
+        if value in (TEMPLATE, LEGACY_TEMPLATE) and type(value['schema_version']) is not int:
             raise ContractStop('Invalid neutral schema version')
     shared_value = configurations[primary]
-    if any(value != shared_value for value in configurations.values()):
+    # 中立値はhost欄の有無（新旧）だけの差を等価として扱う。
+    def normalized(value):
+        return TEMPLATE if value in (TEMPLATE, LEGACY_TEMPLATE) else value
+    if any(normalized(value) != normalized(shared_value) for value in configurations.values()):
         raise ContractStop('Shared configuration mismatch between working trees')
     local = primary / '.agents/project.local.json'
     if shared_value is None:
@@ -165,8 +172,8 @@ def resolve_documented_config(cwd, env, platform=None):
         if current != primary:
             raise ContractStop('Initialize from the primary working tree')
         return primary, None
-    if shared_value != TEMPLATE:
-        validate_live_config(shared_value, identities[0])
+    if shared_value not in (TEMPLATE, LEGACY_TEMPLATE):
+        validate_live_config(shared_value, identities[0], env)
         if os.path.lexists(local):
             raise ContractStop('Shared and local configuration conflict')
         for path in {current, primary}:
@@ -193,14 +200,34 @@ def resolve_documented_config(cwd, env, platform=None):
     )
     if tracked or ignored.returncode:
         raise ContractStop('Local configuration is not private to the clone')
-    validate_live_config(config_json(local), identities[0])
+    validate_live_config(config_json(local), identities[0], env)
     return primary, local
 
 
-def validate_live_config(value, identity):
+HOST_PATTERN = re.compile(
+    r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+    r'(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*'
+)
+
+
+def effective_host(env):
+    """GH_HOSTがあればその値、なければghの既定であるgithub.comを返す。"""
+    if 'GH_HOST' not in env:
+        return 'github.com'
+    host = env['GH_HOST']
+    if not isinstance(host, str) or not HOST_PATTERN.fullmatch(host.lower()) or len(host) > 253:
+        raise ContractStop('GH_HOST is not a valid hostname')
+    return host.lower()
+
+
+def validate_live_config(value, identity, env):
     project = value.get('project') if isinstance(value, dict) else None
+    # host欄のない既存設定（旧形式）は互換として読み、記録値の代わりに
+    # originホストと実効ホストの一致で照合する。新規書き込みではhost必須。
+    legacy = isinstance(value, dict) and 'host' not in value
+    expected_keys = set(TEMPLATE) - {'host'} if legacy else set(TEMPLATE)
     if (
-        not isinstance(value, dict) or set(value) != set(TEMPLATE)
+        not isinstance(value, dict) or set(value) != expected_keys
         or type(value.get('schema_version')) is not int or value['schema_version'] != 1
         or value.get('repository') != identity[1]
         or value.get('project_defaults') != TEMPLATE['project_defaults']
@@ -217,6 +244,15 @@ def validate_live_config(value, identity):
     expected_url = f"https://{identity[0]}/{kind}/{project['owner']}/projects/{project['number']}"
     if project['url'] != expected_url:
         raise ContractStop('Project URL does not match the origin host and identity')
+    recorded = identity[0].lower() if legacy else value['host']
+    if (
+        not isinstance(recorded, str) or recorded != recorded.lower()
+        or not HOST_PATTERN.fullmatch(recorded) or len(recorded) > 253
+        or recorded != identity[0].lower()
+    ):
+        raise ContractStop('Recorded host does not match the origin host')
+    if effective_host(env) != recorded:
+        raise ContractStop('GH_HOST does not match the recorded host')
 
 
 def extract_commands():
@@ -240,7 +276,7 @@ class ProjectConfigResolutionTests(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         self.primary = self.root / 'primary space\nline'
         self.linked = self.root / 'linked space\nline'
-        self.env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+        self.env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_') and key != 'GH_HOST'}
         self.env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
         self.env.update(GIT_AUTHOR_NAME='Fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid')
         seed = self.root / 'seed'
@@ -290,7 +326,8 @@ class ProjectConfigResolutionTests(unittest.TestCase):
             'NUL', '先頭レコード', 'common Git directory', '別clone', 'リンク側のローカル設定',
             'symlink', 'mode `0600`', 'Windowsではmodeの不一致だけでは停止しない', '完全なschema', '設定値を出力しない',
             'GitHubの読み取り専用照会', 'フォールバックせず停止', 'GIT_DIR',
-            'GIT_WORK_TREE', 'GIT_COMMON_DIR', '追跡されていない',
+            'GIT_WORK_TREE', 'GIT_COMMON_DIR', '追跡されていない', '実効ホスト', '旧形式として互換読み込み',
+            '未記録をGitHub.comとみなさない', 'GitHubへの読み書きも設定の書き込みも行わず停止',
         ):
             with self.subTest(contract=contract):
                 self.assertIn(contract, document)
@@ -357,6 +394,89 @@ class ProjectConfigResolutionTests(unittest.TestCase):
                     self.command('git', 'reset', '--', '.agents/project.local.json')
                 (self.primary / '.gitignore').write_text('/.agents/project.local.json\n')
                 self.write_live(LIVE)
+
+    def enterprise_live(self):
+        data = copy.deepcopy(LIVE)
+        data['host'] = 'github.example.com'
+        data['project']['url'] = 'https://github.example.com/users/fixture-owner/projects/7'
+        return data
+
+    def set_origin_host(self, host):
+        url = f'https://{host}/fixture-owner/fixture-repository.git'
+        self.command('git', 'remote', 'set-url', 'origin', url)
+        self.command('git', 'remote', 'set-url', 'origin', url, cwd=self.linked)
+
+    def test_enterprise_host_recorded_and_read_back(self):
+        self.set_origin_host('github.example.com')
+        self.write_live(self.enterprise_live())
+        env = dict(self.env, GH_HOST='github.example.com')
+        before = self.snapshot()
+        self.assertEqual(resolve_documented_config(self.linked, env), (self.primary, self.local))
+        recorded = json.loads(self.local.read_text(encoding='utf-8'))
+        self.assertEqual(recorded['host'], 'github.example.com')
+        self.assertEqual(self.snapshot(), before)
+
+    def test_gh_host_mismatch_or_missing_stops_without_writing(self):
+        self.set_origin_host('github.example.com')
+        self.write_live(self.enterprise_live())
+        for env in (
+            self.env,  # GH_HOSTが外れると実効ホストはgithub.comになり不一致
+            dict(self.env, GH_HOST='github.com'),
+            dict(self.env, GH_HOST='other.example.com'),
+            dict(self.env, GH_HOST=''),
+            dict(self.env, GH_HOST='https://github.example.com'),
+        ):
+            with self.subTest(gh_host=env.get('GH_HOST')):
+                before = self.snapshot()
+                with self.assertRaises(ContractStop):
+                    resolve_documented_config(self.linked, env)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_github_com_host_is_recorded_explicitly(self):
+        recorded = json.loads(self.local.read_text(encoding='utf-8'))
+        self.assertEqual(recorded['host'], 'github.com')
+        self.assertEqual(resolve_documented_config(self.linked, self.env), (self.primary, self.local))
+        self.assertEqual(
+            resolve_documented_config(self.linked, dict(self.env, GH_HOST='github.com')),
+            (self.primary, self.local),
+        )
+        with self.assertRaisesRegex(ContractStop, 'GH_HOST'):
+            resolve_documented_config(self.linked, dict(self.env, GH_HOST='github.example.com'))
+
+    def test_legacy_config_without_host_uses_origin_for_matching(self):
+        legacy = copy.deepcopy(LIVE)
+        del legacy['host']
+        self.write_live(legacy)
+        self.assertEqual(resolve_documented_config(self.linked, self.env), (self.primary, self.local))
+        with self.assertRaisesRegex(ContractStop, 'GH_HOST'):
+            resolve_documented_config(self.linked, dict(self.env, GH_HOST='github.example.com'))
+        # Enterpriseの旧形式はGH_HOSTが合っている場合だけ通る。
+        self.set_origin_host('github.example.com')
+        legacy_enterprise = self.enterprise_live()
+        del legacy_enterprise['host']
+        self.write_live(legacy_enterprise)
+        self.assertEqual(
+            resolve_documented_config(self.linked, dict(self.env, GH_HOST='github.example.com')),
+            (self.primary, self.local),
+        )
+        with self.assertRaisesRegex(ContractStop, 'GH_HOST'):
+            resolve_documented_config(self.linked, self.env)
+
+    def test_recorded_host_must_match_origin_and_be_hostname(self):
+        for host in ('other.example.com', 'GitHub.com', 'github.com:443', 'github.com/', '', None, 7):
+            with self.subTest(host=host):
+                data = copy.deepcopy(LIVE)
+                data['host'] = host
+                self.write_live(data)
+                with self.assertRaises(ContractStop):
+                    resolve_documented_config(self.linked, self.env)
+
+    def test_legacy_neutral_is_equivalent_to_current_neutral(self):
+        self.local.unlink()
+        (self.primary / '.agents/project.json').write_text(json.dumps(LEGACY_TEMPLATE))
+        self.assertEqual(resolve_documented_config(self.primary, self.env), (self.primary, None))
+        with self.assertRaisesRegex(ContractStop, 'Initialize from the primary'):
+            resolve_documented_config(self.linked, self.env)
 
     def test_windows_platform_does_not_stop_for_local_mode(self):
         self.local.chmod(0o644)

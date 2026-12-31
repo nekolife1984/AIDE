@@ -7,6 +7,8 @@ AIコーディングエージェントと開発するリポジトリ向けのGit
 ## 既存リポジトリへ導入する
 
 Git、GitHub CLI（`gh`）、対象リポジトリ・Projectを操作できるGitHubアカウントを用意します。
+主手順の`npx skills add`はgithub.comへの接続を要します。
+閉域のGitHub Enterprise Serverや外部接続が制限された環境では、後述の[GitHub Enterprise・閉域環境での導入](#github-enterprise閉域環境での導入)を使ってください。
 導入先リポジトリのルートでスキルを追加します。
 インストール先を聞かれたらプロジェクトを選びます。
 
@@ -65,9 +67,51 @@ gh auth refresh --hostname github.com --scopes project
 
 詳細：[初回認証（`gh auth login`）](https://cli.github.com/manual/gh_auth_login)、[認証状態の確認（`gh auth status`）](https://cli.github.com/manual/gh_auth_status)、[scopeの追加（`gh auth refresh`）](https://cli.github.com/manual/gh_auth_refresh)、[GitHub CLIのProject操作と必要なscope](https://cli.github.com/manual/gh_project)。
 
+初期化で確定したホストはProject設定の`host`へ記録されます。
+GitHub.com利用時も`github.com`を明示記録し、未記録をGitHub.comとはみなしません。
+日常作業では設定解決が記録値と`origin`・`GH_HOST`・Project URLのホストを照合し、不一致ならGitHubへの読み書きをせず停止します。
+`host`欄のない既存設定は旧形式として読み込み、`origin`のホストで照合します。
+次回の初期化・照合で`host`を記録する形へ更新してください。
+
 AIエージェントにGitHub Projectの初期化を依頼し、提示された変更計画を確認してから承認します。
 候補や状態が曖昧な場合は変更せず停止します。
 手順と安全境界は[初期化手順](.agents/skills/aide/references/init.md)を参照してください。
+
+## GitHub Enterprise・閉域環境での導入
+
+GitHub Enterprise Serverでは、Projects v2が使える版を前提とします。
+新しいProjectsはGitHub Enterprise Server 3.8でbetaとして提供が始まったため、3.8以降を下限とし、実際にはサポート対象の版を使ってください。
+`gh` CLIは`gh project`コマンドが導入された2.31.0以降、必要なscopeはProject操作のための`project`です。
+対象Repository・Projectへのアクセス権も別途必要です。
+
+閉域環境ではgithub.comへ接続できないため、次のどちらかで導入します。
+
+- **ミラー＋インストーラー**：AIDEを自組織ホストへミラーし、ミラーからcloneしたうえで、同梱のインストーラーを直接実行します。
+  ミラーのcloneには配布元のProject設定を持ち込まず、インストーラーは中立テンプレートだけを供給します。
+
+  ```sh
+  git clone https://<HOST>/<OWNER>/AIDE.git
+  python3 /path/to/AIDE/scripts/aide_install.py /path/to/existing-repository --dry-run
+  python3 /path/to/AIDE/scripts/aide_install.py /path/to/existing-repository --apply
+  ```
+
+  Node.jsとnpmが使え、自組織ホストへ接続できる場合は、ミラーからパッケージを取得して実行することもできます。
+
+  ```sh
+  npx --yes --package=git+https://<HOST>/<OWNER>/AIDE.git aide-install /path/to/existing-repository --dry-run
+  ```
+
+- **フォルダ直接配置**：承認済みの経路（ミラーのclone、社内配布物など）で取得したaideスキルフォルダを、導入先リポジトリの `.agents/skills/aide/` へフォルダごと配置します。
+  配置後、`SKILL.md`、運用文書9件、初期化手順、両テンプレートがそろっていることを確認します。
+
+  ```sh
+  test -f .agents/skills/aide/SKILL.md
+  ```
+
+導入後は[GitHub認証とProjectの初期化](#github認証とprojectの初期化)に従い、`GH_HOST`を自組織ホストに固定して初期化します。
+初期化で確定したホストはProject設定の`host`へ記録され、日常作業の設定解決で`origin`・`GH_HOST`・Project URLのホストと照合されます。
+不一致や`GH_HOST`の外れがある場合は、GitHubへの読み書きをせず停止します。
+Enterprise実環境での検証は利用者側で行う前提とし、検証項目は[初期化手順の前提条件](.agents/skills/aide/references/init.md#前提条件github-enterprise)に列挙しています。
 
 ## 代替手段として aide-install を使う
 

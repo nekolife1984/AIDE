@@ -23,6 +23,7 @@ ROOT = aide_install.REPO_ROOT
 SENTINEL = "fixture-live-project-do-not-distribute"
 SHARED = {
     "schema_version": 1,
+    "host": "github.com",
     "repository": "fixture-owner/fixture-repository",
     "project_defaults": {"title": None, "visibility": "PRIVATE"},
     "project": {

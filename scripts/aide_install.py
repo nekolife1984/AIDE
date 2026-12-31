@@ -31,6 +31,7 @@ LOCAL_PROJECT_CONFIG = ".agents/project.local.json"
 PROJECT_TEMPLATE = Path(".agents/skills/aide/project.json.template")
 NEUTRAL_PROJECT_CONFIG = {
     "schema_version": 1,
+    "host": None,
     "repository": None,
     "project_defaults": {"title": None, "visibility": "PRIVATE"},
     "project": None,
@@ -141,6 +142,15 @@ LEGACY_SKILL_DIRS = (
     ".agents/skills/aide-init",
     ".agents/skills/aide-workflow",
 )
+# host欄追加（#122）前の中立Project設定。意味は現行の中立値と同じため、
+# 導入先に残っていても競合にせず現行の中立値へ更新する。
+LEGACY_NEUTRAL_PROJECT_CONFIG = {
+    "schema_version": 1,
+    "repository": None,
+    "project_defaults": {"title": None, "visibility": "PRIVATE"},
+    "project": None,
+}
+NEUTRAL_PROJECT_CONFIG_PATHS = (".agents/project.json", PROJECT_TEMPLATE.as_posix())
 
 
 class InstallError(Exception):
@@ -198,6 +208,16 @@ def load_manifest() -> list[str]:
             if value != NEUTRAL_PROJECT_CONFIG or type(value.get("schema_version")) is not int:
                 raise InstallError("配布用Projectテンプレートが中立値ではありません")
     return files
+
+
+def _is_legacy_neutral_project_config(relative: str, content: bytes) -> bool:
+    if relative not in NEUTRAL_PROJECT_CONFIG_PATHS:
+        return False
+    try:
+        value = json.loads(content.decode("utf-8"), object_pairs_hook=_unique_json_object)
+    except (UnicodeError, ValueError):
+        return False
+    return value == LEGACY_NEUTRAL_PROJECT_CONFIG and type(value.get("schema_version")) is int
 
 
 def safe_destination(root: Path, relative: str) -> Path:
@@ -1257,6 +1277,8 @@ def classify(
             statuses[relative] = "同一"
         elif _matches_known_version(LEGACY_SKILL_SHA256, relative, existing):
             statuses[relative] = "更新（旧配布スキル）"
+        elif _is_legacy_neutral_project_config(relative, existing):
+            statuses[relative] = "更新（旧中立Project設定）"
         elif _matches_known_version(LEGACY_DOC_MIGRATION_SHA256, relative, existing):
             statuses[relative] = "移行済み旧版（統合案を確認）"
         elif relative in SPECIAL_FILES:
@@ -1444,7 +1466,10 @@ def install(
         for relative in skill_updates:
             destination = safe_destination(root, relative)
             original = destination.read_bytes()
-            if not _matches_known_version(LEGACY_SKILL_SHA256, relative, original):
+            if not (
+                _matches_known_version(LEGACY_SKILL_SHA256, relative, original)
+                or _is_legacy_neutral_project_config(relative, original)
+            ):
                 raise InstallError(f"更新前にスキルが変更されました: {relative}")
             replacement = source_path(relative).read_bytes()
             mode = stat.S_IMODE(destination.lstat().st_mode)
