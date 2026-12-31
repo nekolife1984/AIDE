@@ -107,12 +107,13 @@ git worktree list --porcelain -z
 | Status | 意味 |
 |---|---|
 | `Backlog` | 未着手 |
-| `Ready` | 着手可能・依存解決済み |
+| `Ready` | [着手判定](04-workflow.md#着手判定)を満たし、着手可能 |
 | `In progress` | 作業中 |
 | `In review` | PR確認中 |
 | `Done` | 完了条件を満たし、マージ済み |
 
 依存関係はIssue間に設定し、Statusで代用しない。
+`Backlog`から`Ready`への遷移は[着手判定](04-workflow.md#着手判定)に従い、点検項目を満たさないIssueは`Ready`へ上げない。
 `Done`の前に完了条件とマージを確認する。
 
 ## 進捗の見取り図
