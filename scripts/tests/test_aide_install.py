@@ -1920,8 +1920,8 @@ class AideInstallTests(unittest.TestCase):
             )
 
     def test_unedited_previous_distributions_are_updated_by_rerun(self):
-        # 直前世代までの各世代（1f0d2da〜88b2aa5）の配布内容を置いた導入先でも、
-        # 未編集なら競合にせず現行配布内容へ更新できる（#122、#130）。
+        # 直前世代までの各世代（1f0d2da〜147fbfb）の配布内容を置いた導入先でも、
+        # 未編集なら競合にせず現行配布内容へ更新できる（#122、#130、#132）。
         self.assertEqual(self.run_cli("--apply")[0], 0)
         legacy_files = (
             ".agents/skills/aide/SKILL.md",
@@ -1932,7 +1932,7 @@ class AideInstallTests(unittest.TestCase):
             ".agents/skills/aide/docs/07-review.md",
             ".agents/skills/aide/references/init.md",
         )
-        for generation in ("1f0d2da", "f443e29", "091d92f", "82f9113", "88b2aa5"):
+        for generation in ("1f0d2da", "f443e29", "091d92f", "82f9113", "88b2aa5", "147fbfb"):
             with self.subTest(generation=generation):
                 fixture = Path(__file__).parent / "fixtures" / f"legacy_{generation}"
                 for relative in legacy_files:
