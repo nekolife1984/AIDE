@@ -135,6 +135,12 @@ LEGACY_DOC_MIGRATION_SHA256 = {
 # 旧スキル名の配布は終了し、現行世代のハッシュは未登録のため空である。
 # 次世代で同パス更新を行う際に、現行版のハッシュをここへ登録する。
 LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {}
+# 入口aide1本への統一（#117）で配布を終了した旧スキルフォルダ。
+# 旧レイアウトの導入先に残っていても移行・削除はせず、警告で知らせるだけにする（#119）。
+LEGACY_SKILL_DIRS = (
+    ".agents/skills/aide-init",
+    ".agents/skills/aide-workflow",
+)
 
 
 class InstallError(Exception):
@@ -1583,6 +1589,15 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"対象: {target}")
     print("モード: 適用" if args.apply else "モード: dry-run（ファイル変更なし）")
+    legacy_skill_dirs = [
+        relative for relative in LEGACY_SKILL_DIRS if (target / relative).is_dir()
+    ]
+    if legacy_skill_dirs:
+        print(f"[警告] 旧スキルフォルダが残っています: {', '.join(legacy_skill_dirs)}")
+        print(
+            "スキルは入口aide（.agents/skills/aide）へ統一済みです。"
+            "旧スキルは移行・削除されません。不要なら旧フォルダを手動で削除してください。"
+        )
     migration_sources_by_destination = {new: old for old, new in migrations}
     for relative, status in statuses.items():
         print(f"[{status}] {relative}")
