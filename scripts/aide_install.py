@@ -31,6 +31,7 @@ LOCAL_PROJECT_CONFIG = ".agents/project.local.json"
 PROJECT_TEMPLATE = Path(".agents/skills/aide/project.json.template")
 NEUTRAL_PROJECT_CONFIG = {
     "schema_version": 1,
+    "host": None,
     "repository": None,
     "project_defaults": {"title": None, "visibility": "PRIVATE"},
     "project": None,
@@ -131,16 +132,33 @@ LEGACY_DOC_MIGRATION_SHA256 = {
     ".agents/skills/aide/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
 }
 
-# 未編集の旧配布スキルだけを同パスで更新する。入口aide1本への統一（#117）で
-# 旧スキル名の配布は終了し、現行世代のハッシュは未登録のため空である。
-# 次世代で同パス更新を行う際に、現行版のハッシュをここへ登録する。
-LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {}
+# 未編集の旧配布スキルだけを同パスで更新する。
+# ホスト永続化（#122）で変更した配布ファイルについて、直前世代（1f0d2da）の
+# ハッシュを登録し、閉域環境でもインストーラー再実行で更新できるようにする。
+# 編集済みの旧ファイルはハッシュが一致せず、従来どおり競合で停止する。
+LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
+    ".agents/skills/aide/docs/03-project.md": (
+        "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
+    ),
+    ".agents/skills/aide/references/init.md": (
+        "7f51412f022def6e3081e959d339a08ddbc4f20a18442799cf168a693fac904c",  # 1f0d2da
+    ),
+}
 # 入口aide1本への統一（#117）で配布を終了した旧スキルフォルダ。
 # 旧レイアウトの導入先に残っていても移行・削除はせず、警告で知らせるだけにする（#119）。
 LEGACY_SKILL_DIRS = (
     ".agents/skills/aide-init",
     ".agents/skills/aide-workflow",
 )
+# host欄追加（#122）前の中立Project設定。意味は現行の中立値と同じため、
+# 導入先に残っていても競合にせず現行の中立値へ更新する。
+LEGACY_NEUTRAL_PROJECT_CONFIG = {
+    "schema_version": 1,
+    "repository": None,
+    "project_defaults": {"title": None, "visibility": "PRIVATE"},
+    "project": None,
+}
+NEUTRAL_PROJECT_CONFIG_PATHS = (".agents/project.json", PROJECT_TEMPLATE.as_posix())
 
 
 class InstallError(Exception):
@@ -198,6 +216,16 @@ def load_manifest() -> list[str]:
             if value != NEUTRAL_PROJECT_CONFIG or type(value.get("schema_version")) is not int:
                 raise InstallError("配布用Projectテンプレートが中立値ではありません")
     return files
+
+
+def _is_legacy_neutral_project_config(relative: str, content: bytes) -> bool:
+    if relative not in NEUTRAL_PROJECT_CONFIG_PATHS:
+        return False
+    try:
+        value = json.loads(content.decode("utf-8"), object_pairs_hook=_unique_json_object)
+    except (UnicodeError, ValueError):
+        return False
+    return value == LEGACY_NEUTRAL_PROJECT_CONFIG and type(value.get("schema_version")) is int
 
 
 def safe_destination(root: Path, relative: str) -> Path:
@@ -1257,6 +1285,8 @@ def classify(
             statuses[relative] = "同一"
         elif _matches_known_version(LEGACY_SKILL_SHA256, relative, existing):
             statuses[relative] = "更新（旧配布スキル）"
+        elif _is_legacy_neutral_project_config(relative, existing):
+            statuses[relative] = "更新（旧中立Project設定）"
         elif _matches_known_version(LEGACY_DOC_MIGRATION_SHA256, relative, existing):
             statuses[relative] = "移行済み旧版（統合案を確認）"
         elif relative in SPECIAL_FILES:
@@ -1444,7 +1474,10 @@ def install(
         for relative in skill_updates:
             destination = safe_destination(root, relative)
             original = destination.read_bytes()
-            if not _matches_known_version(LEGACY_SKILL_SHA256, relative, original):
+            if not (
+                _matches_known_version(LEGACY_SKILL_SHA256, relative, original)
+                or _is_legacy_neutral_project_config(relative, original)
+            ):
                 raise InstallError(f"更新前にスキルが変更されました: {relative}")
             replacement = source_path(relative).read_bytes()
             mode = stat.S_IMODE(destination.lstat().st_mode)

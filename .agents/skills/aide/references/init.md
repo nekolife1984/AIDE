@@ -11,6 +11,10 @@ GitHubの実状態と公開範囲を確認して必要な承認を得た後に�
 ルートから各ファイルまでのディレクトリも通常ディレクトリであり、symlinkを含まないことを確認する。
 読み込んだスキルが別の場所にある場合や不足・不正な配置がある場合は初期化を停止する。
 [導入手順](https://github.com/nekolife1984/AIDE#既存リポジトリへ導入する)に従ってaideスキルをプロジェクトの `.agents/skills/` へフォルダごと配置し、そこにある初期化手順を読み込むよう案内する。
+主手順の`npx skills add nekolife1984/AIDE --skill aide`はgithub.comへの接続を要するため、閉域のGitHub Enterprise Serverや外部接続が制限された環境では使えない場合がある。
+その場合は、自組織ホストへAIDEをミラーしてインストーラーで導入するか、承認済みの経路で取得したaideスキルフォルダを対象リポジトリの `.agents/skills/` へ直接配置する。
+手順の詳細は導入手順のGitHub Enterprise・閉域環境向け案内に従い、配置後に上記の配置確認を満たすことを確かめてから初期化を始める。
+ミラーや直接配置でも、配布元の`.agents/project.json`と`.agents/project.local.json`を持ち込まず、中立テンプレートだけを使う。
 
 ## AGENTS.md案内の初期化
 
@@ -92,6 +96,23 @@ GitHubの実状態と公開範囲を確認して必要な承認を得た後に�
 
 この案内はProjectの確認・初期化と別個の承認を要する。
 利用者がAGENTS.md変更を承認しない場合はそのファイルを変更せず、他の承認済みProject手順だけを続行してよい。
+
+## 前提条件（GitHub Enterprise）
+
+GitHub Enterprise Serverでは、Projects v2が使える版を前提とする。
+新しいProjectsはGitHub Enterprise Server 3.8でbetaとして提供が始まったため、3.8以降を下限とし、実際にはサポート対象の版を使う。
+`gh` CLIは`gh project`コマンドが導入された2.31.0以降を前提とする。
+必要なscopeはProject操作のための`project`であり、対象Repository・Projectへのアクセス権も別途必要である。
+認証時に`project` scopeを付け、不足する場合だけ`gh auth refresh`で追加する。
+
+Enterprise実環境での検証は利用者側で行う前提とし、導入時に次を確認する。
+
+- 対象ホストへの`gh auth status`が成功し、`project` scopeと対象アカウントが意図どおりであること。
+- Projectの検索・作成・Repositoryへのリンク・Status fieldの読み戻しが対象ホストでできること。
+- IssueのProject登録とStatus遷移（`Backlog`から`Done`まで）が対象ホストでできること。
+- 初期化で記録された`host`が対象ホストであり、設定解決の読み戻しで確認できること。
+- `GH_HOST`を外した環境と、別のホストを指定した環境のどちらでも、設定解決がGitHubへの読み書きをせず停止すること。
+- 閉域環境では、ミラーまたはフォルダ直接配置で導入したスキルフォルダが配置確認を満たすこと。
 
 ## 実行
 
@@ -179,6 +200,9 @@ gh auth status --hostname "$GH_HOST"
 ```
 
 すでに認証済みで`project` scopeが不足する場合だけ`gh auth refresh --hostname "$GH_HOST" --scopes project`を実行する。
+確定したホストは初期化の保存時に設定の`host`へ記録し、以降の日常作業では設定解決が記録値と実効ホストを照合する。
+GitHub.com利用時も`github.com`を明示記録し、未記録をGitHub.comとみなさない。
+`host`欄のない既存設定を照合する場合は、検証済みのホストを`host`へ記録する更新を変更計画に含め、承認後に保存する。
 GitHub.comの既存利用では`GH_HOST`を設定せず、以下の標準手順を維持する。
 
 ```sh
@@ -246,6 +270,7 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
 リンク先が存在しないsymlinkも不在とみなさない。
 不在の場合は同梱の[中立Project設定テンプレート](../project.json.template)が通常ファイルで、UTF-8 JSON・重複キーなし・アウトプットに示す中立値と完全に一致することを確認する。
 `schema_version` は整数1に限定し、boolを拒否する。
+`host`欄のない旧中立値も中立値として扱い、現行の中立値への置き換えは変更計画に含めて承認を得てから行う。
 
 - `.agents/project.json` と `.agents/project.local.json` がともに不在なら未設定として扱い、共有／非共有の選択と変更計画に中立ファイルの作成を含める。
 - `.agents/project.json` が不在で `.agents/project.local.json` だけが存在する場合は、通常の設定解決の例外として初期化手順内でのみローカル設定を先に検証する。
@@ -266,7 +291,7 @@ URLの形式が判別不能、ホストが曖昧、認証が別ホストにし�
    既定の提案は非共有とし、無回答を承認に変換しない。
    方式の選択だけでは書き込みの承認とせず、対象と変更計画を提示してから承認を得る。
    - **共有する**：`.agents/project.json`に保存する。
-     Repositoryの読者がProjectのowner・名前・URL・識別情報を読め、Git履歴やfork／テンプレートにも残る。
+     Repositoryの読者がProjectのowner・名前・URL・識別情報と記録されたホストを読め、Git履歴やfork／テンプレートにも残る。
      Private Projectでも同じで、Repositoryを将来公開すると公開範囲が広がる。
      Projectのアクセス権は別途必要であり、共有設定は権限を付与しない。
    - **共有しない**：`.agents/project.local.json`に保存する。
@@ -315,17 +340,26 @@ Gitの仕組みとしての総称は[ブランチ戦略](../docs/01-branches.md)
 ```json
 {
   "schema_version": 1,
+  "host": null,
   "repository": null,
   "project_defaults": {"title": null, "visibility": "PRIVATE"},
   "project": null
 }
 ```
 
+`host`欄のない旧中立値も中立値として読み込む。
+
 共有／非共有の実値は同じschemaを使い、保存先だけを変える。
 中立値も実値もJSONの重複キーは全階層で拒否し、後勝ちの解釈をしない。
-トップレベルは`schema_version: 1`（整数・bool不可）、`repository: "OWNER/REPO"`、`project_defaults: {title: null, visibility: PRIVATE}`、`project`の4キーに限定する。
+トップレベルは`schema_version: 1`（整数・bool不可）、`host`、`repository: "OWNER/REPO"`、`project_defaults: {title: null, visibility: PRIVATE}`、`project`の5キーに限定する。
+`host`は初期化時に確定した小文字のホスト名（scheme・port・path・末尾のslashなし）であり、GitHub.com利用時も`github.com`を明示記録する。
+`schema_version`は1のままとし、`host`は追加キーとする。
+`host`欄のない既存の実値は旧形式として互換読み込みし、記録値の代わりに`origin`のホストで照合する。
+新規保存と照合時の更新では`host`を必ず記録する。
+旧版の手順は未知のキーを含む設定を完全なschemaでないとして停止するため、新しい設定を読む前にスキルを更新する。
 `project`は`owner`（Repository owner）、`owner_type`（`User`または`Organization`）、`number`（正の整数・bool不可）、`node_id`、`title`、`url`、`visibility`（`PRIVATE`または`PUBLIC`）、`repository`の8キーだけとする。
 文字列は空でなく、`repository`は両箇所ともoriginに一致し、URLはoriginのホスト・owner_type・owner・numberと一致しなければならない。
+`host`もoriginのホストおよびProject URLのホストと一致しなければならない。
 余分なキー・認証情報・token・field/option IDを含めない。
 両実値の共存は許さない。
 

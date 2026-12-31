@@ -19,6 +19,12 @@ Issueは目的と完了条件、PRは変更と検証結果、Projectは進捗の
 ローカルファイルはGit・Issue・PR・installerへ含めない。
 認証情報・token・field/option IDはいずれにも保存しない。
 
+設定には初期化時に確定したGitHubホストを`host`として記録し、共有・非共有のどちらの保存先でも同じschemaを使う。
+GitHub.com利用時も`github.com`を明示記録し、未記録をGitHub.comとみなさない。
+中立値の`host`は`null`であり、初期化で実値へ置き換える。
+`schema_version`は1のまま、`host`は追加キーとする。
+旧版の手順は未知のキーを含む設定を完全なschemaでないとして停止するため、新しい設定を読む前にスキルを更新する。
+共有設定ではホストもRepositoryの読者とGit履歴へ公開される（Project URLにも含まれる）。
 共有設定はRepositoryの読者とGit履歴へProjectの名前・URL・識別情報を公開する。
 ProjectがPrivateでもこの情報は共有されるが、Projectへのアクセス権は付与されない。
 共有の選択と公開範囲への明示承認を別途確認し、未回答や拒否を共有への同意とみなさない。
@@ -60,6 +66,7 @@ git worktree list --porcelain -z
    SSHとHTTPSの表記差だけを許し、形式不明・不一致では停止する。
    読む前に両側の`.agents`から設定ファイルまでがsymlinkでなく、通常のディレクトリ／ファイルであることを確認する。
    両側に存在する `.agents/project.json` はUTF-8 JSONとして中立値または完全な共有設定であり、JSON内容が一致しなければ停止する。
+   ただし中立値については、`host`欄のない旧中立値と`host: null`の現行中立値の差だけは等価として扱う。
    存在の有無も一致しなければ停止する。
    リンク先が存在しないsymlinkを不在として扱わない。
    両側で `.agents/project.json` が不在の場合は、主側・リンク側のローカル設定も不在なら未設定として扱う。
@@ -74,13 +81,22 @@ git worktree list --porcelain -z
 5. 主側の`.agents/project.json`が中立値の場合だけ、主側の`.agents/project.local.json`を取得元にできる。
    主側ローカル設定はPOSIX環境ではmode `0600`であること（WindowsではPOSIXパーミッションを設定・確認できないためmodeを確認対象とせず、通常ファイルでsymlinkでないこと・Gitで追跡されていないこと・check-ignoreの成功をもって保護されたものとする）、Gitで追跡されていないこと、主側の`git check-ignore -q --no-index -- .agents/project.local.json`が成功することを確認する。
    どの取得元もUTF-8 JSON・[完全なschema](../references/init.md#アウトプット)・originとの整合を検証し、余分な認証情報や不完全値を許さない。
+   記録された`host`は小文字のホスト名（scheme・port・path・末尾のslashなし）であり、`origin`のホストおよびProject URLのホストと一致しなければ停止する。
+   `host`欄のない既存設定は旧形式として互換読み込みし、記録値の代わりに`origin`のホストを照合対象とする。
+   旧形式の設定は通常の設定解決では書き換えず、次回の初期化・照合手順で`host`を記録する形へ更新するよう案内する。
    ローカル設定が存在するのに不完全・不正・origin不一致ならフォールバックせず停止する。
    両方未設定なら、主側でのみ中立テンプレートを基準に共有／非共有の初期化案を提示できる。
    リンク側では停止して主側での初期化・照合を依頼する。
    設定をコピーせず、リンク側で初期化・設定更新しない。
    配置・内容の不正や読めない場合と、POSIX環境での権限の不正は停止する。
    Windowsではmodeの不一致だけでは停止しない。
-6. [ホスト固定と照合](../references/init.md#実行)の条件に従い、GitHubの読み取り専用照会でRepository・Projectの識別情報・リンク・可視性・開放状態・Statusを確認する。
+6. GitHubへ照会する前に、実効ホストと記録値（旧形式では`origin`のホスト）を照合する。
+   実効ホストは、`GH_HOST`が設定されていればその値、明示した`--hostname`を使う場合はその値、どちらもなければ`gh`の既定である`github.com`とする。
+   `GH_HOST`と`--hostname`の両方がある場合は両者が一致しなければ停止する。
+   `GH_HOST`が空、またはホスト名として不正な場合も停止する。
+   実効ホストが記録値と異なる場合は、GitHubへの読み書きも設定の書き込みも行わず停止し、`GH_HOST`を記録値に合わせるか、主作業ツリーの初期化手順で照合するよう案内する。
+   とくにEnterpriseの設定で`GH_HOST`が外れている場合は実効ホストが`github.com`となり不一致で停止するため、GitHub.comへ誤って接続しない。
+   そのうえで[ホスト固定と照合](../references/init.md#実行)の条件に従い、GitHubの読み取り専用照会でRepository・Projectの識別情報・リンク・可視性・開放状態・Statusを確認する。
    ローカル検証だけでGitHub照合済みと扱わない。
    設定値を出力しない。
    判断不能・不一致・設定やGitの状態変化では停止して主側で再確認し、参照のために設定やProject構成を書き換えない。
