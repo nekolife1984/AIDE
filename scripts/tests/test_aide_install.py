@@ -1894,6 +1894,42 @@ class AideInstallTests(unittest.TestCase):
             value = json.loads((self.target / relative).read_text(encoding="utf-8"))
             self.assertEqual(value, aide_install.NEUTRAL_PROJECT_CONFIG)
 
+    def test_unedited_legacy_distribution_is_updated_by_rerun(self):
+        # 旧版（1f0d2da）の配布内容一式を置いた導入先でも、未編集なら
+        # 競合にせず現行配布内容へ更新できる（#122レビュー必須1）。
+        self.assertEqual(self.run_cli("--apply")[0], 0)
+        fixture = (
+            Path(__file__).parent / "fixtures" / "legacy_1f0d2da"
+        )
+        legacy_files = (
+            ".agents/skills/aide/docs/03-project.md",
+            ".agents/skills/aide/references/init.md",
+        )
+        for relative in legacy_files:
+            (self.target / relative).write_bytes((fixture / relative).read_bytes())
+        legacy_neutral = json.dumps(aide_install.LEGACY_NEUTRAL_PROJECT_CONFIG, indent=2) + "\n"
+        for relative in (".agents/project.json", ".agents/skills/aide/project.json.template"):
+            (self.target / relative).write_text(legacy_neutral, encoding="utf-8")
+        code, output = self.run_cli("--apply")
+        self.assertEqual(code, 0, output)
+        for relative in legacy_files:
+            self.assertIn(f"[更新（旧配布スキル）] {relative}", output)
+            self.assertEqual(
+                (self.target / relative).read_bytes(),
+                (aide_install.REPO_ROOT / relative).read_bytes(),
+            )
+
+    def test_edited_legacy_distribution_still_conflicts(self):
+        self.assertEqual(self.run_cli("--apply")[0], 0)
+        fixture = Path(__file__).parent / "fixtures" / "legacy_1f0d2da"
+        relative = ".agents/skills/aide/docs/03-project.md"
+        edited = (fixture / relative).read_bytes() + b"\nlocal edit\n"
+        (self.target / relative).write_bytes(edited)
+        code, output = self.run_cli("--apply")
+        self.assertEqual(code, 1)
+        self.assertIn(f"[競合] {relative}", output)
+        self.assertEqual((self.target / relative).read_bytes(), edited)
+
     def test_tracked_project_config_is_neutral_template(self):
         import json
 

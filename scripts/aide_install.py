@@ -132,10 +132,18 @@ LEGACY_DOC_MIGRATION_SHA256 = {
     ".agents/skills/aide/docs/07-review.md": ("b7762f0e3c9ebaac36314b23d6e361985bc135e853896ed446c98aec46834978",),
 }
 
-# 未編集の旧配布スキルだけを同パスで更新する。入口aide1本への統一（#117）で
-# 旧スキル名の配布は終了し、現行世代のハッシュは未登録のため空である。
-# 次世代で同パス更新を行う際に、現行版のハッシュをここへ登録する。
-LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {}
+# 未編集の旧配布スキルだけを同パスで更新する。
+# ホスト永続化（#122）で変更した配布ファイルについて、直前世代（1f0d2da）の
+# ハッシュを登録し、閉域環境でもインストーラー再実行で更新できるようにする。
+# 編集済みの旧ファイルはハッシュが一致せず、従来どおり競合で停止する。
+LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
+    ".agents/skills/aide/docs/03-project.md": (
+        "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
+    ),
+    ".agents/skills/aide/references/init.md": (
+        "7f51412f022def6e3081e959d339a08ddbc4f20a18442799cf168a693fac904c",  # 1f0d2da
+    ),
+}
 # 入口aide1本への統一（#117）で配布を終了した旧スキルフォルダ。
 # 旧レイアウトの導入先に残っていても移行・削除はせず、警告で知らせるだけにする（#119）。
 LEGACY_SKILL_DIRS = (
