@@ -61,6 +61,21 @@ class ReviewContextContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_recommendation_confirmation_waits_for_zero_mandatory(self):
+        text = (ROOT / '.agents/skills/aide/docs/07-review.md').read_text(encoding='utf-8')
+        for phrase in (
+            '推奨指摘の採否確認は、必須指摘の修正と再レビューを先に終え、必須0件になってから',
+            'その時点でたまっている推奨指摘をまとめて行う',
+            '推奨指摘が出るたびに確認を挟まない',
+            '各推奨指摘に実施／見送りの判断とその理由を添える',
+            '通常利用で起こるか、影響の大きさ、修正の負担',
+            '判断と理由の提示は採否の材料であり、作者の判断や承認の代わりにはしない',
+            '提案（推奨指摘）の採否は作者が判断するのが原則',
+            '新規推奨指摘は記録して後回しにし、必須指摘が0件ならマージまで進める',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
     def test_workflow_transmits_context_and_tracks_rejection(self):
         text = (ROOT / '.agents/skills/aide/SKILL.md').read_text(encoding='utf-8')
         for phrase in (
