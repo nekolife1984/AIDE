@@ -143,6 +143,7 @@ LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
         "89ae14b43a992f8559a6d6326b931c4e3a0b33df11cec16dea04597787593891",  # 82f9113
         "c352fd96df0790733837753a2b7f8021948c79213dade13e6d9e02155f03c3bc",  # 88b2aa5
         "cf534cb648e301d2f09d5a00a6b910419b53d60a375c3e61c3ba6154e3cebdb4",  # 152fc59
+        "836ae874387ac8f9146dd3c285eb02dfc366d716090f700601ccbacf427cf9ea",  # a41c460
     ),
     ".agents/skills/aide/docs/00_index.md": (
         "7fbd9e590787504a61d85fc50b85296ee98106c55439590c249da8ee2b7ef196",  # 1f0d2da
@@ -154,6 +155,7 @@ LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
         "b86e46eac6082f45a18fb2aaf18a4f2be4500f76b536a7ee7bce71d98a984b78",  # 1f0d2da
         "1e8cf23e598b812b393bf3dd2772d9adeee9a50324f6989d59b7598793cd04c9",  # 091d92f
         "134afcbcd25a36c9a942b4d80a062eec4ab0bcf067628b4c923b35dca33b63c2",  # 82f9113
+        "59ffc84e2384910e4e162da6ffd371eb4fa5c1da6b97bb81be4c139d9e923f04",  # a41c460
     ),
     ".agents/skills/aide/docs/03-project.md": (
         "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
