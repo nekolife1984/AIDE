@@ -32,6 +32,7 @@ class BatchExecutionContractTests(unittest.TestCase):
             '触る範囲が重なるか判断できない場合は、重なるものとして順番に寄せる',
             '先行Issueのマージ後に最新の`origin/main`を起点に着手し',
             '1件のマージと完了記録まで終えてから次へ進むことを基本とし、途中のIssueを飛ばして先へ進まない',
+            '影響しない範囲を切り分けて明記した場合と、承認者の例外判断を記録した[例外着手](#停止条件と例外着手)の場合は、その範囲に限り着手できる',
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
@@ -41,7 +42,9 @@ class BatchExecutionContractTests(unittest.TestCase):
         for phrase in (
             '### 並列時の割り振りと競合回避',
             'Issueごとに異なる作業ブランチとリンク作業ツリーを割り当て、ブランチと作業ツリーをIssue間で共有しない',
-            '同時に`In progress`にするのは担当者・担当エージェント1人（1体）につき原則1件までとし、並列は担当を分けた場合に限る',
+            '同時に実装を進めるのは担当者・担当エージェント1人（1体）につき原則1件までとし、並列は担当を分けた場合に限る',
+            '関所待ち（レビュー待ち・承認者待ち）のIssueは件数に数えず',
+            'この移動は連続実行の「飛ばす」には当たらず',
             '後からマージする側の担当が、最新の`origin/main`へ追随して競合を解消する',
             '解消で差分の内容が変わった場合は、最終差分の独立レビューをやり直し',
             '競合解消のために先行Issueの変更を上書き・破棄しない',
@@ -59,6 +62,9 @@ class BatchExecutionContractTests(unittest.TestCase):
             '止める範囲が対象Issueだけか全体か判断できない場合',
             '止めたIssueのコメントに理由・済んだ範囲・残り・再開条件を記録し',
             '止めたIssueの関所を、他のIssueの承認やレビュー結果で代用しない',
+            '予定された関所での承認待ちは対象Issueだけを止める扱いとし、全体は止めない',
+            '上限を定めていない運用では、必須指摘が収束しないと判断した時点で対象Issueを止め',
+            '完了済みのIssueは停止記録と見取り図更新の対象から除く',
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
