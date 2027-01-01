@@ -38,6 +38,21 @@ class ProgressVisibilityContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_proactive_report_owner_and_stall_line(self):
+        text = read('docs/02-issues.md')
+        for phrase in (
+            '進捗報告と先回り報告の担い手は、作業の形で分ける',
+            '作業者が動いている間は、作業者本人が節目の進捗報告と、表示文言と実状態が食い違う場合の報告を出す',
+            '作業を委任している場合は、委任側・見守る側が最後の動きと実状態を確認し、作業者自身が止まって報告できない場合に先回り報告を出す',
+            '委任側・見守る側が居ない単独作業では、作業者自身が止まると先回り報告を出せないため、依頼時に報告の担い手と確認の間隔を合意しておく',
+            '合意が無い単独作業では、先回り報告は出せない前提とし、節目の進捗報告と中断時の再開メモで状態を残す',
+            '停滞そのものは関所停止ではなく、まず先回り報告の対象とする',
+            '関所で止める条件に当たる場合（承認待ち、必須指摘が残り修正と再レビューの上限に達した場合、実行リスク確認、セキュリティ通知など）は、報告に加えて',
+            '関所で止める条件に当たらない場合は、済んだ範囲、止まっている位置、次の一手を報告し、再開指示や確認の判断を依頼者へ仰ぐところまでを先回り報告の範囲とする',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
 
 if __name__ == '__main__':
     unittest.main()
