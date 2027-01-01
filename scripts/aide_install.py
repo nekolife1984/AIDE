@@ -142,11 +142,13 @@ LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
         "c0245c215ae744aa40d121db5009a268789c9e1ac45be97b9315ece57f261bbe",  # 091d92f
         "89ae14b43a992f8559a6d6326b931c4e3a0b33df11cec16dea04597787593891",  # 82f9113
         "c352fd96df0790733837753a2b7f8021948c79213dade13e6d9e02155f03c3bc",  # 88b2aa5
+        "cf534cb648e301d2f09d5a00a6b910419b53d60a375c3e61c3ba6154e3cebdb4",  # 152fc59
     ),
     ".agents/skills/aide/docs/00_index.md": (
         "7fbd9e590787504a61d85fc50b85296ee98106c55439590c249da8ee2b7ef196",  # 1f0d2da
         "99a7c277ceaf9cc0a0e4b762118783c4e143821708f27a9059e0c8eaf768bf57",  # 091d92f
         "85320cdf2014806468c83fc43dd2c609c80ebfb4606398bff1d638b744b1ddf7",  # 82f9113
+        "8f080484d5307556f43f242cab6d7beabbbab14f0a0f122c784597184551d7e4",  # 152fc59
     ),
     ".agents/skills/aide/docs/02-issues.md": (
         "b86e46eac6082f45a18fb2aaf18a4f2be4500f76b536a7ee7bce71d98a984b78",  # 1f0d2da
@@ -166,6 +168,7 @@ LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
         "90c30905deac1d742a8cc3194d6f11fedd9f9656b60dafa5091345ef7bf71b90",  # 82f9113
         "5a0b7b3a3a190a82063d4428fc0ce05ffe74908d94b0f87a9a542dc31e43c2f8",  # 88b2aa5
         "54c86474a4b9fa750f6cd2973a867981a99b6e7e2e1723b45b8ac56824322e46",  # 147fbfb
+        "c8b9006202698076364851bf2cdbdfa6a918a77c58a711da028a28404861dff3",  # 152fc59
     ),
     ".agents/skills/aide/docs/07-review.md": (
         "1f5ca7ae0fe6dde4f5f22fb08b49f07190f34aa1ed1728879e86458d20c2f939",  # 1f0d2da

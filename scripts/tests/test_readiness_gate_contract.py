@@ -122,7 +122,7 @@ class ReadinessGateContractTests(unittest.TestCase):
                 'ただし危険度が`高`の変更では省略せず、[着手判定](04-workflow.md#危険度ごとに強める確認)に従う',
             ),
             'docs/00_index.md': (
-                '起票から完了まで、着手判定・承認記録と失効条件',
+                '起票から完了まで、着手判定・複数Issueの連続・並列実行・承認記録と失効条件',
             ),
             'SKILL.md': (
                 '[着手判定](docs/04-workflow.md#着手判定)の点検項目をすべて満たしたIssueだけを`Ready`へ上げ、判定結果をIssueコメントに記録する',
