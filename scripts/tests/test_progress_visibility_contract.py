@@ -53,6 +53,20 @@ class ProgressVisibilityContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_completion_report_is_required_and_missing_report_uses_live_state(self):
+        text = read('docs/02-issues.md')
+        for phrase in (
+            '作業の完了報告は必須とし、作業が終わったら済んだ範囲、検証結果、残りを依頼者へ報告する',
+            '完了報告が返らない場合は、報告を待ち続けるだけでなく、実状態を確認して完了かどうかを判断する',
+            '確認する実状態は、Issueの状態と完了条件のチェック、PRの作成・マージ状態、作業ツリーとブランチの状態、テストとCIの結果、ProjectのStatusと見取り図の項目である',
+            '実状態から完了の根拠（マージ済み、完了条件の確認、検証とCIの成功、IssueとProjectの完了状態）がそろう場合は、完了として扱い、確認した実状態を根拠に報告し直し、不足している完了記録を補う',
+            '完了済みの作業を再実行しない',
+            '実状態から完了が確認できない場合は、推測で完了と扱わず、済んだ範囲と残りを分けて報告し、止まっている位置と次の一手を示す',
+            '記録と実状態が食い違う場合は、実状態を正として記録を更新してから判断する',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
 
 if __name__ == '__main__':
     unittest.main()
