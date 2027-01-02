@@ -61,6 +61,22 @@ class ReviewContextContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_repeated_mandatory_fixes_offer_root_cause_consultation(self):
+        text = (ROOT / '.agents/skills/aide/docs/07-review.md').read_text(encoding='utf-8')
+        for phrase in (
+            '同じ領域で必須指摘が2回以上続けて出る',
+            '修正のたびに新しい組み合わせで必須指摘が出る',
+            '判定や集計が複数箇所に散っている疑いがある',
+            '個別修正の継続や打ち切りと並べて、上位モデルへ根本原因と根本解決を聞く選択肢を必ず提示する',
+            '特定のモデル名やサービス名を文書に固定しない',
+            '兆候が無い通常の必須修正では、毎回この相談を挟まない',
+            '上位モデルが利用上限などで使えない場合は、相談文をファイルに残し、回復後に再試行するか個別修正へ戻るかを選べる形にする',
+            '代替モデルへ勝手に切り替えない',
+            '相談で得た根本対策を実施する場合は、対策の範囲と優先順を依頼者または承認者に示して確認を取ってから実施する',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
     def test_recommendation_confirmation_waits_for_zero_mandatory(self):
         text = (ROOT / '.agents/skills/aide/docs/07-review.md').read_text(encoding='utf-8')
         for phrase in (
