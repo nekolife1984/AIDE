@@ -1,6 +1,6 @@
 {
   "name": "aide-existing-repo-installer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Safely install reusable AIDE guidance into an existing repository",
   "bin": {
     "aide-install": "bin/aide-install.js"
