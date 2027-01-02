@@ -196,7 +196,7 @@ class LegacyBundleTests(unittest.TestCase):
         for generation in ("legacy_1f0d2da", "legacy_f443e29", "legacy_091d92f",
                            "legacy_82f9113", "legacy_88b2aa5", "legacy_147fbfb", "legacy_152fc59",
                            "legacy_e05c885", "legacy_069b748", "legacy_0262bbb", "legacy_a41c460",
-                           "legacy_e15f69b", "legacy_d33acf2", "legacy_5cd90ee", "legacy_b84028f", "legacy_eaed103", "legacy_bec9aa5"):
+                           "legacy_e15f69b", "legacy_d33acf2", "legacy_5cd90ee", "legacy_b84028f", "legacy_eaed103", "legacy_bec9aa5", "legacy_55aa8d9"):
             for relative in skill_files:
                 digest = hashlib.sha256(
                     (fixtures / generation / relative).read_bytes().replace(b"\r\n", b"\n")
