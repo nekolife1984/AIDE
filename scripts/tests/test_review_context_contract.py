@@ -92,6 +92,19 @@ class ReviewContextContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_unimplemented_recommendations_are_disposed_before_closing(self):
+        text = (ROOT / '.agents/skills/aide/docs/07-review.md').read_text(encoding='utf-8')
+        for phrase in (
+            '推奨指摘を未実施で閉じるときは、後続Issue化するか見送るかを決めてから閉じる',
+            '決めずにレビュー記録だけへ残して閉じない',
+            '後続Issue化する場合は、推奨指摘の内容、実施寄りか見送り寄りかの判断、その理由を後続Issueの本文へ書き、Projectの`Backlog`へ登録して、元のIssueへ後続Issueの番号を記録する',
+            '見送る場合は、再提案しないものとして、見送りの理由を元のIssueのレビュー記録または完了記録へ残す',
+            'いずれの場合も、件数だけを書かず、中身の一覧や内訳を書く',
+            '実施寄りの推奨指摘を後続Issue化せず見送る場合は、その理由を明記する',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
     def test_workflow_transmits_context_and_tracks_rejection(self):
         text = (ROOT / '.agents/skills/aide/SKILL.md').read_text(encoding='utf-8')
         for phrase in (
