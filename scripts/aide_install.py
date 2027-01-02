@@ -159,6 +159,7 @@ LEGACY_SKILL_SHA256: dict[str, tuple[str, ...]] = {
         "1a54df8fae6a669eea2e89cc8fde7bf29d16e25891713c3f95d1b075757e32ab",  # e15f69b
         "caee08d8b226077f181bfd080089ed6135751761e729e69437255aa02f28217a",  # d33acf2
         "dade36bf14e7688fc9abb53cb2263c1b757ad856e18461fa4d6b037f1540e7fd",  # 5cd90ee
+        "6f7123a538e8f0fde5da108b5145ff044d44fb4536a5ca80a3029531dc16d2e7",  # b84028f
     ),
     ".agents/skills/aide/docs/03-project.md": (
         "18c7bc993f29d1308398693085181670588013b28a836e1931f2019ea2ffbddd",  # 1f0d2da
